@@ -13,7 +13,7 @@ export function createCheckout(deps){
   try{calculated=await quote(body.quote||{});plan=paymentPlan(calculated,body,settings);}catch(e){return json(400,{code:e.code||'INVALID_QUOTE',error:e.code==='DATE_TOO_SOON'||e.code==='CODE_INVALID'?e.message:'Le devis doit être recalculé avec un lieu et une date valides.'});}
   const method=body.paymentMethod||'card';if(!['card','bank_transfer'].includes(method))return json(400,{error:'Moyen de paiement invalide.'});
   if(method==='bank_transfer'&&plan.launch)return json(400,{error:'Cette offre nécessite un règlement par carte.'});
-  const {normalCents:normal,payableCents:payable,launch,special,serviceSpecial,travelCents,kind,totalCents}=plan;
+  const {normalCents:normal,payableCents:payable,launch,special,serviceSpecial,serviceCode,travelCents,kind,totalCents}=plan;
   if(Number(body.expectedCents)!==payable)return json(409,{code:'PRICE_CHANGED',...plan,error:'Le prix a changé. Vérifiez le nouveau montant avant de payer.'});
   let details;try{details=bookingDetails.validate(body.bookingDetails);}catch(e){return json(400,{code:'INVALID_BOOKING_DETAILS',error:e.message});}
   const quoteId=String(body.quote?.qid||'');
@@ -39,7 +39,7 @@ export function createCheckout(deps){
     if(method==='bank_transfer'){await bookings.attach(booking.id,'bank:'+booking.id);return json(200,await deps.bankRequest(booking,calculated,plan,details,savedQuote));}
     const line=(i,name,cents,description)=>({[`line_items[${i}][price_data][currency]`]:'eur',[`line_items[${i}][price_data][product_data][name]`]:name,[`line_items[${i}][price_data][product_data][description]`]:description,[`line_items[${i}][price_data][unit_amount]`]:String(cents),[`line_items[${i}][quantity]`]:'1'});
     const params={
-      ...line(0,serviceSpecial?'Prestation et déplacement EYWA — code NATHALIE08':special?'Réservation EYWA — tarif spécial':launch?'Coffee bar et déplacement — offre de lancement −80 %':'Réservation EYWA — acompte de 50 %',serviceSpecial?100:launch?payable-calculated.personalizationCents:payable,serviceSpecial?'Prestation et déplacement à 1 €. Personnalisations au tarif normal.':special?'Paiement intégral de la réservation':launch?'Remise de 80 % sur la prestation et le déplacement. Personnalisations au tarif normal.':'Coffee bar, personnalisations et déplacement selon votre devis'),
+      ...line(0,serviceSpecial?'Prestation et déplacement EYWA — code '+serviceCode:special?'Réservation EYWA — tarif spécial':launch?'Coffee bar et déplacement — offre de lancement −80 %':'Réservation EYWA — acompte de 50 %',serviceSpecial?100:launch?payable-calculated.personalizationCents:payable,serviceSpecial?'Prestation et déplacement à 1 €. Personnalisations au tarif normal.':special?'Paiement intégral de la réservation':launch?'Remise de 80 % sur la prestation et le déplacement. Personnalisations au tarif normal.':'Coffee bar, personnalisations et déplacement selon votre devis'),
       mode:'payment',locale:'fr','payment_method_types[0]':'card','payment_method_types[1]':'wero',customer_creation:'always',billing_address_collection:'required',
       success_url:'https://eywacoffeecatering.com/merci.html?session_id={CHECKOUT_SESSION_ID}',
       cancel_url:'https://eywacoffeecatering.com/reservation.html?'+new URLSearchParams({...body.quote,pr:normal/100}).toString(),
