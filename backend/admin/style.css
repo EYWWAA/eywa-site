@@ -388,3 +388,5 @@ body.is-event main>header{display:none}
 .tag-ok,.tag-wait{display:inline-block;font-size:12px;border-radius:99px;padding:1px 9px;font-weight:bold}.tag-ok{background:#e7f0dc;color:#2e5414}.tag-wait{background:#f6ead5;color:#6b4209}
 @media (max-width:1100px){.fe-tabs.fe-tabs-5{grid-template-columns:repeat(3,minmax(0,1fr))}}
 @media (max-width:700px){.fe-tabs.fe-tabs-5{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.fe-tabs.fe-tabs-3{grid-template-columns:repeat(3,minmax(0,1fr))}
+.fe-band strong.fe-bad{color:var(--danger)}
