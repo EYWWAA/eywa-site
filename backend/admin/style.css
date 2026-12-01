@@ -405,3 +405,4 @@ body.is-event main>header{display:none}
 .p-card .p-last{font-size:11.5px;color:var(--muted)}
 @media (max-width:1100px){.p-board{grid-template-columns:1fr}}
 @media (max-width:700px){.fe-band .fe-cell{border-right:0;border-bottom:1px solid var(--line)}}
+.fe-band .fe-cell.on{background:var(--soft);box-shadow:inset 0 -3px 0 var(--accent)}
