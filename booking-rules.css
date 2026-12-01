@@ -1,1 +1,27 @@
 .phone-control{display:grid;grid-template-columns:minmax(120px,.8fr) minmax(0,1.2fr);gap:8px;align-items:stretch;width:100%}.phone-control select{width:100%;min-width:0;padding:12px 8px;border:1px solid var(--border,#d8cabb);border-radius:6px;background:var(--cream,#fffaf0);color:inherit;font:inherit;font-size:14px}.phone-control input{width:100%;min-width:0}.field-error{font-size:13px!important;line-height:1.5;color:#922f29!important;margin:8px 0}.booking-status{font-size:14px;line-height:1.5;margin:14px 0;color:var(--muted,#6d6055)}.booking-status[data-error=true]{color:#922f29}.code-advantage{margin:18px 0;padding:14px;border:1px solid var(--border,#d8cabb);border-radius:8px}.code-advantage summary{cursor:pointer;font-size:14px}.code-entry{display:flex;gap:8px;margin-top:10px}.code-entry input{min-width:0;flex:1}.code-entry button,.calendar-retry{padding:10px 14px;background:var(--gold,#be957a);color:var(--text,#291817);border:0;border-radius:6px;font:inherit;cursor:pointer}.dress-detail-wrap{margin:14px 0}.dress-detail-wrap label{display:block;margin-bottom:8px}.photo-reference{width:100%;max-height:180px;object-fit:contain;border-radius:6px;margin-top:10px}input[aria-invalid=true]{border-color:#922f29!important}button:disabled{cursor:not-allowed;opacity:.5}.calendar-days button:disabled{opacity:.3;text-decoration:line-through}.calendar-days button[data-unavailable=true]{text-decoration:line-through}
+
+.phone-control{display:grid!important;grid-template-columns:96px minmax(0,1fr)!important;gap:8px}
+.phone-cc{position:relative;display:flex;align-items:center;justify-content:center;gap:4px;min-height:56px;border:1px solid #d7c4b1;border-radius:10px;background:#f6efe3;font-size:17px;white-space:nowrap}
+.phone-cc::after{content:"▾";font-size:11px;color:#8b7e71}
+.phone-cc:focus-within{border-color:#a77956;outline:2px solid #a7795640}
+.phone-control .phone-cc select{position:absolute;inset:0;width:100%;height:100%;opacity:0;font-size:16px!important;min-height:0}
+html body .phone-control input[type=tel]{min-height:56px;font-size:19px!important;letter-spacing:.04em}
+/* Plus de zoom au double appui (le pincement à deux doigts reste possible). Spécificité nulle : la 3D et la carte gardent leurs réglages. */
+:where(html,body,body *){touch-action:manipulation}
+html body textarea.grow{display:block;width:100%;resize:none;overflow:hidden;min-height:52px;line-height:1.45;font-size:16px}
+@media(max-width:680px){
+html body.eywa-typing:not(.booking-revised) .step.active .btn-row{position:static!important;transform:none!important;left:auto!important;bottom:auto!important;width:100%!important;box-shadow:none!important}
+html body.eywa-typing :is(.eywa-help-bar,.eywa-assistant-launch){display:none!important}
+}
+/* Questionnaire de devis, clavier ouvert : la carte n'a plus de hauteur fixe, la page défile normalement et tout le texte saisi reste visible. */
+@media(max-width:760px){
+html body.eywa-typing.quote-form:not(#_a):not(#_b):not(#_c) :is(.quote-intro,#dots-nav,.top,header,.question-sub,.eywa-help-bar){display:none!important}
+html body.eywa-typing.quote-form:not(#_a):not(#_b):not(#_c) :is(.quote-workspace,.container,.layout,main,.main,.form-card,.card,.step.active,.step.active .step-content){height:auto!important;min-height:0!important;max-height:none!important;overflow:visible!important;flex:none!important}
+html body.eywa-typing.quote-form:not(#_a):not(#_b):not(#_c) .step.active .step-actions{position:static!important;transform:none!important}
+html body.eywa-typing.quote-form:not(#_a):not(#_b):not(#_c) .question{font-size:20px!important;margin-bottom:12px!important}
+}
+/* iPhone : sous 16 px, toucher un champ déclenche un zoom automatique qui coupe l'écran. */
+@media(max-width:760px){
+html body:not(#_a):not(#_b):not(#_c) :is(input:not([type=radio]):not([type=checkbox]),textarea,select){font-size:16px!important}
+html body:not(#_a):not(#_b):not(#_c) .phone-control input[type=tel]{font-size:18px!important;letter-spacing:0;padding-left:12px!important;padding-right:8px!important;min-width:0;width:100%}
+}

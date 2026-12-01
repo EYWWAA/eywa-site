@@ -62,7 +62,7 @@
     var t = p.get('t') || '', custom = '';
     if (t.indexOf('Autre : ') === 0) { custom = t.slice(8); t = 'Autre'; }
     document.querySelectorAll('.type-opt').forEach(function (el) { if (el.dataset.val === t && !el.classList.contains('selected')) selectType(el); });
-    if (custom) { var ai = document.getElementById('autre-input'); if (ai) ai.value = custom.slice(0, 200); }
+    if (custom) { var ai = document.getElementById('autre-input'); if (ai) ai.value = custom.slice(0, 1000); }
 
     var opts = [];
     try { opts = JSON.parse(p.get('options') || '[]'); } catch (_) {}
