@@ -274,14 +274,36 @@ button.secondary.danger{color:var(--danger);border-color:#e7c4b8}
 .ev-photos{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:10px}.ev-photos .button{margin:0}a.ev-photo-link{display:inline-block;border:1px solid var(--line);border-radius:20px;padding:3px 11px;font-size:12px;text-decoration:none;background:var(--soft);white-space:nowrap}
 .rdv-row{display:flex;justify-content:space-between;gap:14px;align-items:center;padding:13px 0;border-bottom:1px solid var(--line);flex-wrap:wrap}.rdv-row:last-child{border-bottom:0}.rdv-row small{display:block;margin-top:4px}.rdv-row b::first-letter{text-transform:uppercase}.rdv-actions{display:flex;gap:8px;flex-wrap:wrap}.rdv-step{background:var(--paper);border:1px solid var(--line);border-radius:12px;padding:14px 16px;margin-bottom:10px}.rdv-step h3{display:flex;gap:9px;align-items:center;flex-wrap:wrap;margin-bottom:8px}.rdv-step h3 span{background:var(--green);color:#fffdf8;border-radius:50%;width:23px;height:23px;display:inline-grid;place-items:center;font-size:12px}.rdv-step h3 small{font-weight:normal}.rdv-step ul{margin:0;padding-left:18px}.rdv-step li{margin:6px 0;line-height:1.55}.rdv-step q{font-style:italic}.rdv-own{background:var(--soft);border-radius:12px;padding:14px 16px;margin-bottom:12px}.rdv-own p{margin:0;line-height:1.6;white-space:pre-line}
 
-/* Menu en accordéon (01/12/2026) : un groupe ouvert à la fois */
-nav button.nav-group{display:flex;align-items:center;justify-content:space-between;width:100%;background:none;border:0;cursor:pointer;padding:6px 12px;margin:14px 0 2px;font-size:10px;font-weight:bold;letter-spacing:1.6px;text-transform:uppercase;color:#9a8f80}
-nav button.nav-group:first-child{margin-top:4px}
-nav button.nav-group:hover{color:var(--ink)}
-nav button.nav-group i{font-style:normal;font-size:11px;transition:transform .15s}
-nav button.nav-group[aria-expanded="false"] i{transform:rotate(-90deg)}
-nav button[data-group].folded{display:none}
-@media(max-width:720px){aside nav button.nav-group{display:flex;grid-column:1/-1;margin:8px 0 0;padding:8px 4px}}
+/* Menu en blocs de couleur, option A (01/12/2026) */
+aside{position:sticky}
+nav{gap:6px}
+nav .nav-home{padding:12px;font-size:15px;margin:0 0 8px}
+nav .nav-settings{margin-top:10px;color:var(--muted)}
+.nav-block{border-radius:12px;padding:3px}
+.nav-block button.nav-group{display:flex;align-items:center;gap:11px;width:100%;background:none;border:0;cursor:pointer;padding:11px 10px;margin:0;font-size:15.5px;font-weight:600;letter-spacing:0;text-transform:none;color:inherit;border-radius:10px}
+.nav-block button.nav-group i{margin-left:auto;font-style:normal;font-size:18px;line-height:1;transition:transform .15s}
+.nav-block button.nav-group[aria-expanded="true"] i{transform:rotate(90deg)}
+.nav-block button.nav-group:hover{filter:brightness(.97)}
+.nav-block button[data-group]{padding:7px 10px 7px 40px;font-size:14px;color:inherit;width:100%}
+.nav-block button[data-group] svg{display:none}
+.nav-block button[data-group]:hover{background:rgba(0,0,0,.05)}
+.nav-block button[data-group].active{background:currentColor;box-shadow:none}
+.nav-block button[data-group].active span{color:#fff}
+.nav-block button[data-group].folded{display:none}
+.nb-vendre{background:#e6eef6;color:#1f4a70}
+.nb-organiser{background:#e7f0dc;color:#2e5414}
+.nb-ressources{background:#f6ead5;color:#6b4209}
+.nb-piloter{background:#ebe9f8;color:#3c3489}
+nav .cnt{margin-left:auto;font-size:11px;font-weight:600;padding:1px 8px;border-radius:99px;background:rgba(255,255,255,.75);color:inherit}
+nav .cnt:empty{display:none}
+nav button.active .cnt{color:#292c27}
+.sidebar-hide{position:absolute;top:30px;right:14px;background:none;border:0;padding:6px;border-radius:8px;color:var(--muted);cursor:pointer}
+.sidebar-hide:hover{background:#e4e3d6}
+.sidebar-show{display:none;align-items:center;gap:6px;background:var(--paper);border:1px solid var(--line);color:var(--ink);border-radius:10px;padding:8px 12px;margin:0 0 14px;cursor:pointer;font-size:14px}
+body.sidebar-hidden #app{grid-template-columns:1fr}
+body.sidebar-hidden aside{display:none}
+body.sidebar-hidden .sidebar-show{display:inline-flex}
+@media(max-width:720px){.sidebar-hide,.sidebar-show{display:none!important}body.sidebar-hidden aside{display:block}aside nav .nav-block{grid-column:1/-1}aside nav .nav-home,aside nav .nav-settings{grid-column:1/-1}}
 /* Carnet : chapitres */
 .nb-tabs{display:flex;gap:6px;flex-wrap:wrap;margin:0 0 16px}
 .nb-tabs button{border-radius:999px;padding:8px 14px}
@@ -298,3 +320,14 @@ nav button[data-group].folded{display:none}
 .goal .meter{height:8px;border-radius:99px;background:var(--line);overflow:hidden;margin:8px 0 4px}
 .goal .meter b{display:block;height:100%;background:#243d32;border-radius:99px}
 .today-list .note-task{margin:0 0 6px}
+
+/* Texte mis en forme des mémos et du journal */
+.rt{font-size:14.5px;line-height:1.55}
+.rt-h{font-size:15px;margin:16px 0 6px;color:var(--green)}
+.rt-h:first-child{margin-top:4px}
+.rt-p{margin:4px 0;white-space:normal}
+.rt-ul{margin:2px 0 6px;padding-left:20px}
+.rt-ul li{margin:2px 0}
+.memo-card{border:1px solid var(--line);border-radius:12px;padding:12px 16px;margin:0 0 10px;background:var(--paper)}
+.memo-card summary{cursor:pointer;font-weight:bold;font-size:15px}
+.memo-card[open] summary{margin-bottom:8px}
