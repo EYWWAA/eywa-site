@@ -186,8 +186,8 @@ html body.eywa-warm .check-opt:focus-within{outline:2px solid #8a6959;outline-of
       <h1 class="step-title">Où se déroule votre événement ?</h1>
       <div class="step-sub">Précisez l’adresse pour que notre équipe vous retrouve facilement le jour J.</div>
       <label class="fld" for="addr">Adresse de l’événement *</label>
-      <input type="text" id="addr" placeholder="Salle des fêtes de…, Domaine de…, Appartement 3B…">
-      <label class="fld" for="address-notes">Nom du lieu ou accès <small>· facultatif</small></label><input type="text" id="address-notes" maxlength="500" placeholder="Salle, étage, code d’entrée…">
+      <textarea rows="1" class="grow" maxlength="500" id="addr" placeholder="Salle des fêtes de…, Domaine de…, Appartement 3B…"></textarea>
+      <label class="fld" for="address-notes">Nom du lieu ou accès <small>· facultatif</small></label><textarea rows="1" class="grow" maxlength="1400" id="address-notes" placeholder="Salle, étage, code d’entrée…"></textarea>
       <div class="error-msg" id="err2">Veuillez indiquer l'adresse exacte.</div>
       <div class="btn-row"><button class="btn-back" onclick="goTo(1)">← Retour</button><button class="btn-next" onclick="next2()">Suivant →</button></div>
     </div>
@@ -232,9 +232,9 @@ html body.eywa-warm .check-opt:focus-within{outline:2px solid #8a6959;outline-of
       <div class="step-title">Stationnement</div>
       <div class="step-sub">Pour une installation rapide, nous avons besoin de savoir où garer notre véhicule.</div>
       <label class="fld">Où garer le van pour décharger le matériel ? *</label>
-      <input type="text" id="parking-dl" placeholder="Parking devant le porche, cour intérieure…">
+      <textarea rows="1" class="grow" maxlength="2000" id="parking-dl" placeholder="Parking devant le porche, cour intérieure…"></textarea>
       <label class="fld" style="margin-top:1rem">Où garer ensuite pendant l'événement ?</label>
-      <input type="text" id="parking-ev" placeholder="Parking visiteurs, rue à côté, je ne sais pas encore…">
+      <textarea rows="1" class="grow" maxlength="2000" id="parking-ev" placeholder="Parking visiteurs, rue à côté, je ne sais pas encore…"></textarea>
       <div class="error-msg" id="err5">Veuillez indiquer au moins l'emplacement de déchargement.</div>
       <div class="btn-row"><button class="btn-back" onclick="goTo(4)">← Retour</button><button class="btn-next" onclick="next5()">Suivant →</button></div>
     </div>

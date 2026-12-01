@@ -67,3 +67,18 @@ html body.eywa-warm.quote-booking.booking-revised .event-summary{margin:18px 0;b
 html body.eywa-warm.quote-booking.booking-revised #s8 .payment-breakdown>div:first-child{display:none}html body.eywa-warm.quote-booking.booking-revised #s8 .step-title{font-size:30px!important}html body.eywa-warm.quote-booking.booking-revised #s8 .step-sub{font-size:14px!important;margin-bottom:18px!important}.booking-payment-choice legend{font-size:13px}.booking-payment-choice .radio-opt{padding-block:10px!important}html body.eywa-warm.quote-booking.booking-revised #s8 .payment-methods-note{display:none}html body.eywa-warm.quote-booking.booking-revised #s8 .code-advantage{margin-top:8px;font-size:12px}.booking-progress-track i{flex-basis:0}
 
 html body.eywa-warm.quote-booking.booking-revised .step-label{display:none!important}
+
+@media(max-width:680px){
+html body.eywa-warm.quote-booking.booking-revised.booking-typing :is(.top,.booking-progress,.total-bar,.legal-site-footer,.booking-scroll-cue,.step-sub){display:none!important}
+html body.eywa-warm.quote-booking.booking-revised.booking-typing .booking-content{padding-top:12px!important;scroll-padding:12px}
+html body.eywa-warm.quote-booking.booking-revised.booking-typing .step-title{font-size:21px!important;margin-bottom:12px!important}
+html body.eywa-warm.quote-booking.booking-revised.booking-typing .booking-dock{padding:8px 24px}
+html body.eywa-warm.quote-booking.booking-revised.booking-typing .booking-dock .btn-row{margin:0!important}
+html body.eywa-warm.quote-booking.booking-revised.booking-typing .booking-dock :is(.btn-next,.btn-back,.btn-pay-final){min-height:44px;padding-block:9px}
+}
+@media(max-width:680px){
+html body.eywa-warm.quote-booking.booking-revised.booking-question :is(.booking-total-note,.legal-site-footer){display:none!important}
+html body.eywa-warm.quote-booking.booking-revised.booking-question .booking-dock{padding-top:10px;padding-bottom:max(12px,env(safe-area-inset-bottom))}
+html body.eywa-warm.quote-booking.booking-revised.booking-question .booking-dock .btn-row{margin-top:8px!important}
+html body.eywa-warm.quote-booking.booking-revised.booking-question .total-amount{font-size:23px!important}
+}
