@@ -3,8 +3,9 @@ const test=require('node:test');
 const pricing=require('../travel-pricing.js');
 const route=require('../travel-route.js');
 const fs=require('node:fs'),vm=require('node:vm');
-test('le trajet aller-retour est facturé au kilomètre, arrondi au centime',()=>{
- assert.equal(pricing.calculate(200,180).total,70);
+test('le trajet aller-retour est facturé 0,15 €/km, sans part horaire, arrondi au centime',()=>{
+ // 200 km aller-retour (100 km aller) : 200 x 0,15 = 30 €, les 180 minutes ne comptent pas.
+ assert.equal(pricing.calculate(200,180).total,30);
  assert.equal(pricing.calculate(0,0).total,0);
  assert.throws(()=>pricing.calculate(-1,0));assert.throws(()=>pricing.calculate(1,NaN));
 });
@@ -22,20 +23,20 @@ test('API failure or wrong units never become free travel',async()=>{
  await assert.rejects(route.roundTrip([4,49],[3,48],async()=>({ok:false})));
  await assert.rejects(route.roundTrip([4,49],[3,48],async()=>({ok:true,json:async()=>({distance:10,duration:20,distanceUnit:'meter',timeUnit:'second'})})));
 });
-test('quote counts travel once across several days, retaining cents',()=>{
+test('devis sur plusieurs jours : trajet et personnalisations comptés une seule fois, centimes conservés',()=>{
  const html=fs.readFileSync('devis-instantane.html','utf8');
  const fn=html.match(/function calcNormalPrice\(\) \{[\s\S]*?\n  \}/)[0];
  const ctx={A:{guests:50,hrs:1.5,days:3},window:{eywaTravel:{total:92.57}},persoTotal:()=>100,supplementUrgence:()=>0};
  vm.createContext(ctx);vm.runInContext(fn+';result=calcNormalPrice()',ctx);
- // Base 300 € : (30000 + perso 10000) / 100 x 3 jours + 92,57 € de trajet.
- assert.equal(ctx.result,1292.57);
+ // Base 300 € x 3 jours + 100 € de personnalisation (une seule fois par événement) + 92,57 € de trajet.
+ assert.equal(ctx.result,1092.57);
  // Le supplément d'impression des gobelets est dû une seule fois, pas par jour.
  const rush={A:{guests:50,hrs:1.5,days:3},window:{eywaTravel:{total:92.57}},persoTotal:()=>100,supplementUrgence:()=>50};
  vm.createContext(rush);vm.runInContext(fn+';result=calcNormalPrice()',rush);
- assert.equal(rush.result,1342.57);
+ assert.equal(rush.result,1142.57);
 });
 
-test('20 km gratuits ; au-delà, trajet complet, y compris les 20 premiers km',()=>{assert.equal(pricing.calculate(40,60,20).total,0);assert.equal(pricing.calculate(50,60,25).total,17.5);assert.equal(pricing.calculate(45,60,25).total,15.75);assert.equal(pricing.calculate(41,60,20.01).total,14.35);assert.throws(()=>pricing.calculate(50,60,NaN));});
+test('20 km gratuits ; au-delà, trajet complet, y compris les 20 premiers km',()=>{assert.equal(pricing.calculate(40,60,20).total,0);assert.equal(pricing.calculate(50,60,25).total,7.5);assert.equal(pricing.calculate(45,60,25).total,6.75);assert.equal(pricing.calculate(41,60,20.01).total,6.15);assert.throws(()=>pricing.calculate(50,60,NaN));});
 
 test('Place de la Gare à Charleville : lieu conservé, gratuit sans aucune requête routière',async()=>{
  let calls=0;const destination=[4.72503,49.76786];
@@ -50,7 +51,7 @@ test('rayon gratuit de 20 km inclus ; juste au-delà, calcul complet et erreur s
  let calls=0;const fetcher=async()=>{calls++;return {ok:true,json:async()=>({distance:25,duration:30,distanceUnit:'kilometer',timeUnit:'minute'})}};
  assert.equal((await route.eventTrip(origin,point(20),'FR',fetcher)).localFree,true);assert.equal(calls,0);
  const outside=await route.eventTrip(origin,point(20.001),'FR',fetcher);assert.equal(calls,2);
- assert.equal(pricing.calculate(outside.roundTripKm,outside.roundTripMinutes,outside.outwardKm).total,17.5);
+ assert.equal(pricing.calculate(outside.roundTripKm,outside.roundTripMinutes,outside.outwardKm).total,7.5);
  await assert.rejects(route.eventTrip(origin,point(25),'FR',async()=>{throw Error('Routing unavailable')}));
  await assert.rejects(route.eventTrip(origin,[NaN,49.77],'FR',fetcher));
 });

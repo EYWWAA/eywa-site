@@ -19,7 +19,7 @@ export function quoteEmails(env,deps,mailer){
   const stamp=new Date().toISOString().slice(0,13),ip=request.headers.get('CF-Connecting-IP')||'local';
   const buckets=[['ip',ip,10],['email',email.toLowerCase(),3]];
   for(const[type,value,max]of buckets){const bucket=type+':'+stamp+':'+createHash('sha256').update(value).digest('hex');const r=await sql('INSERT INTO eywa_email_limits(bucket,count) VALUES(?,1) ON CONFLICT(bucket) DO UPDATE SET count=count+1 RETURNING count',bucket).first();if(r.count>max)return deps.json(429,{error:'Plusieurs demandes ont déjà été reçues. Réessayez plus tard ou contactez EYWA.'});}
-  let calculated;try{calculated=await deps.quote(q);}catch{return deps.json(400,{error:'Vérifiez le lieu, la date et les détails de votre événement.'});}
+  let calculated;try{calculated=await deps.quote(q,{allowPendingTravel:true});}catch{return deps.json(400,{error:'Vérifiez le lieu, la date et les détails de votre événement.'});}
   let launch=false;if(body.offer===true&&env.EYWA_LAUNCH_ENABLED==='true'){try{const slots=await deps.getSlots();await deps.reconcile(slots);launch=(await slots.status()).active;}catch{return deps.json(503,{error:'Le tarif ne peut pas être vérifié. Réessayez.'});}}
   const totalCents=launch?calculated.discountedCents:calculated.normalCents;
   const id=randomUUID(),params=new URLSearchParams();
@@ -28,6 +28,7 @@ export function quoteEmails(env,deps,mailer){
   let options=[];try{options=typeof q.options==='string'?JSON.parse(q.options):q.options||[];}catch{}
   const data={id,createdAt:Date.now(),followupConsent:body.followupConsent===true,consentVersion:body.followupConsent===true?'quote-followup-20261109':null,reference:'EYWA-'+id.slice(0,8).toUpperCase(),email,name:(contact.firstName+' '+contact.lastName).trim(),firstName:contact.firstName.trim(),phone:contact.phone||'',company:contact.company||'',details:contact.details||'',eventType:String(q.t||'Votre événement').slice(0,250),date:q.d,time:q.ti,location:String(q.l||'Lieu à confirmer').slice(0,500),guests:Number(q.g),hours:Number(q.h),days:Number(q.dy||1),options,lineItems:calculated.lineItems,staff:calculated.staff,normalCents:calculated.normalCents,normalTravelCents:Math.round(calculated.travel.total*100),totalCents,travelCents:Math.round(calculated.travel.total*100*(launch?0.2:1)),launch,quoteUrl:'https://eywacoffeecatering.com/devis.html?'+params,documentUrl:apiOrigin+'/quote-view?id='+id};
   data.expiresAt=quoteExpiry(data.createdAt,data.date);
+  if(calculated.travelPending)data.travelPending=true;
   data.travelMinutes=calculated.trip?.outwardMinutes>0?Math.ceil(calculated.trip.outwardMinutes):null;
   // Store the quote and both email jobs atomically, so a request retry can never lose a message.
   const now=Date.now(),jobs=[['quote:'+id+':client',email,{...quoteMail(data),quoteDocument:{quoteId:id,filename:'Devis-'+data.reference+'.pdf',html:quoteMail(data,false,{document:true}).html}}],['quote:'+id+':admin','contact.eywa08@gmail.com',quoteMail(data,true)]];

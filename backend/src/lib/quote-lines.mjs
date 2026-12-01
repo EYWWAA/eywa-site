@@ -8,7 +8,7 @@ export function quoteLines(q,c){
  let opts=typeof q.options==='string'?JSON.parse(q.options):q.options||[];
  for(const title of new Set(opts))lines.push({title,description:'Une seule fois pour tout l’événement',normalCents:personalizations.rates[title]*100,personalization:true});
  if(c.rushCupsCents)lines.push({title:'Impression accélérée des gobelets',description:'Supplément unique, événement à moins de 14 jours',normalCents:c.rushCupsCents,personalization:true});
- lines.push({title:'Déplacement aller-retour',description:c.travel.total?'Selon le lieu validé au devis':'Zone locale gratuite',normalCents:Math.round(c.travel.total*100)});
+ lines.push({title:'Déplacement aller-retour',description:c.travelPending?'Lieu à confirmer avec EYWA, trajet à chiffrer':c.travel.total?'Selon le lieu validé au devis':'Zone locale gratuite',normalCents:Math.round(c.travel.total*100)});
  if(lines.reduce((n,l)=>n+l.normalCents,0)!==c.normalCents)throw Error('QUOTE_LINES_MISMATCH');
  return {lineItems:lines,staff};
 }
