@@ -2,6 +2,7 @@ import {randomUUID} from 'node:crypto';
 import policy from './booking-policy.cjs';
 import {escape,safeURL} from './mail-templates.mjs';
 import {createOrders} from './crm-orders.mjs';
+import {createStock} from './crm-stock.mjs';
 import {createProspects} from './crm-prospects.mjs';
 import {createNotebook} from './crm-notebook.mjs';
 import {createContactNotes} from './crm-contact-notes.mjs';
@@ -58,7 +59,7 @@ export async function occupiedTimelineDays(env,q,calculated){
  return [...new Set([...dates,...calculated.dates])].sort();
 }
 export function createCRM(env){
- const checklists=createChecklists(env),notebook=createNotebook(env),contactNotes=createContactNotes(env),prospecting=createProspects(env,{mailer:createMailer(env)}),procurement=createOrders(env),correspondence=createCorrespondence(env),calendar=createCalendar(env);
+ const checklists=createChecklists(env),notebook=createNotebook(env),contactNotes=createContactNotes(env),prospecting=createProspects(env,{mailer:createMailer(env)}),procurement=createOrders(env),stock=createStock(env),correspondence=createCorrespondence(env),calendar=createCalendar(env);
  const sql=(s,...v)=>env.DB.prepare(s).bind(...v);
  async function settings(){return {...defaultSettings,...parse((await sql('SELECT data_json FROM eywa_crm_settings WHERE id=1').first())?.data_json)};}
  async function event(id){const row=await sql('SELECT * FROM eywa_crm_events WHERE id=?',id).first();if(!row)fail('Événement introuvable.',404);return {...row,data:parse(row.data_json)};}
@@ -128,7 +129,7 @@ export function createCRM(env){
   ]);
   const events=eventRows.results.map(e=>({...e,data_json:undefined,data:parse(e.data_json)}));
   const dossiers=quotes.results.map(r=>{const q=parse(r.data_json);return {id:r.id,createdAt:r.created_at,expiresAt:r.expires_at??null,state:r.state||'open',stage:r.stage||'new',nextActionDate:r.next_action_date,reference:q.reference,name:q.name,email:q.email,phone:q.phone,company:q.company,eventType:q.eventType,date:q.date,time:q.time,hours:q.hours,days:q.days,guests:q.guests,location:q.location,options:q.options,totalCents:q.totalCents,quoteUrl:q.quoteUrl};});
-  return {calendar:await calendar.status(),externalEvents:await externalEvents(),meetings:await prospecting.meetings(),events,quotes:dossiers,tasks:taskRows.results,resources:resources.results,assignments:assignments.results,blocks:blocks.results,errors:errors.results,settings:config,finances:finances.results,suppliers:await procurement.suppliers(),prospects:await prospecting.list(),notes:await notebook.list(),contactNotes:await contactNotes.list(),checklists:await checklists.library(),briefItems:(await sql('SELECT event_id,done FROM eywa_crm_brief_items').all()).results,now:Date.now(),limited:eventRows.results.length===1500||quotes.results.length===1500};
+  return {calendar:await calendar.status(),externalEvents:await externalEvents(),meetings:await prospecting.meetings(),events,quotes:dossiers,tasks:taskRows.results,resources:resources.results,assignments:assignments.results,blocks:blocks.results,errors:errors.results,settings:config,finances:finances.results,suppliers:await procurement.suppliers(),prospects:await prospecting.list(),notes:await notebook.list(),contactNotes:await contactNotes.list(),checklists:await checklists.library(),stock:await stock.overview(),briefItems:(await sql('SELECT event_id,done FROM eywa_crm_brief_items').all()).results,now:Date.now(),limited:eventRows.results.length===1500||quotes.results.length===1500};
  }
  async function details(id){
   if(id.startsWith('calendar-'))return calendar.details(id);
@@ -142,11 +143,12 @@ export function createCRM(env){
   ]):[{results:[]},{results:[]},{results:[]}];
   const source=qid?parse((await sql('SELECT data_json FROM eywa_quotes WHERE id=?',qid).first())?.data_json):{};
   const booking=e.booking_id?parse((await sql('SELECT details_json FROM eywa_bookings WHERE id=?',e.booking_id).first())?.details_json):{};
-  return {...e,place:await geocodePlace(e.data?.location),brief:e.quoteOnly?[]:await checklists.brief(e.id),originalQuote:source,correspondence:qid?await correspondence.details(qid):null,clientMessage:source.details||'',referencePhoto:booking.referencePhoto||'',procurement:e.quoteOnly?null:await procurement.details(e.id),invoices:invoices.results.map(i=>({seq:i.seq,token:i.token,createdAt:i.created_at,data:parse(i.data_json)})),messages:[...messages.results.map(m=>({id:m.id,status:m.status,kind:m.kind,at:m.sent_at||m.created_at,subject:parse(m.payload_json).subject,text:parse(m.payload_json).text,lastError:m.last_error})),...received.results.map(m=>{const data=parse(m.data_json);return {...data,at:m.created_at,status:!data.from?'archived':/(?:^|[<\s])contact\.eywa08@gmail\.com(?:$|[>\s])/i.test(data.from)?'sent':'received'};})].sort((a,b)=>b.at-a.at)};
+  return {...e,place:await geocodePlace(e.data?.location),brief:e.quoteOnly?[]:await checklists.brief(e.id),originalQuote:source,correspondence:qid?await correspondence.details(qid):null,clientMessage:source.details||'',referencePhoto:booking.referencePhoto||'',procurement:e.quoteOnly?null:await procurement.details(e.id),stock:e.quoteOnly?null:await stock.details(e.id),invoices:invoices.results.map(i=>({seq:i.seq,token:i.token,createdAt:i.created_at,data:parse(i.data_json)})),messages:[...messages.results.map(m=>({id:m.id,status:m.status,kind:m.kind,at:m.sent_at||m.created_at,subject:parse(m.payload_json).subject,text:parse(m.payload_json).text,lastError:m.last_error})),...received.results.map(m=>{const data=parse(m.data_json);return {...data,at:m.created_at,status:!data.from?'archived':/(?:^|[<\s])contact\.eywa08@gmail\.com(?:$|[>\s])/i.test(data.from)?'sent':'received'};})].sort((a,b)=>b.at-a.at)};
  }
  async function audit(action,id){await sql('INSERT INTO eywa_crm_audit(action,entity,at) VALUES(?,?,?)',action,id,Date.now()).run();}
  async function mutate(action,b,now=Date.now()){
   if(action==='supplier'||action==='order')return procurement.mutate(action,b,now);
+  if(String(action).startsWith('stock-'))return stock.mutate(action,b,now);
   if(String(action).startsWith('contact-note'))return contactNotes.mutate(action,b,now);
   if(String(action).startsWith('prospect'))return prospecting.mutate(action,b,now);
   if(String(action).startsWith('note'))return notebook.mutate(action,b,now);

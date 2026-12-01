@@ -8,7 +8,7 @@ import {createCRM} from '../src/lib/crm.mjs';
 import {registerQuote} from '../src/lib/followups.mjs';
 import {createCalendar,readCalendar} from '../src/lib/crm-calendar.mjs';
 const raw=new DatabaseSync(':memory:');
-for(const f of ['0001_launch_slots.sql','0002_booking_calendar.sql','0003_transactional_email.sql','0004_automation.sql','0006_balance_invoices.sql','0007_crm.sql','0008_suppliers.sql','0009_quote_tracking.sql','0010_external_calendar.sql'])raw.exec(fs.readFileSync(new URL('../migrations/'+f,import.meta.url),'utf8'));
+for(const f of fs.readdirSync(new URL('../migrations/',import.meta.url)).filter(f=>f.endsWith('.sql')).sort())raw.exec(fs.readFileSync(new URL('../migrations/'+f,import.meta.url),'utf8'));
 const DB={prepare(s){return{bind(...args){const q=raw.prepare(s);return{first:async()=>q.get(...args)||null,all:async()=>({results:q.all(...args)}),run:async()=>q.run(...args),_run:()=>q.run(...args)}}}},async batch(rows){raw.exec('BEGIN IMMEDIATE');try{const result=rows.map(r=>({meta:r._run()}));raw.exec('COMMIT');return result;}catch(e){raw.exec('ROLLBACK');throw e;}}};
 const env={DB,EYWA_AUTOMATION_ENABLED:'false'},crm=createCRM(env);
 const now=new Date(),date=(n)=>new Date(now.getFullYear(),now.getMonth(),now.getDate()+n,12).toLocaleDateString('sv-SE');
