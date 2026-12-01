@@ -112,3 +112,10 @@ test('le délai d’une ancienne recherche ne fait pas passer une nouvelle reche
  anciens.forEach(t=>t());assert.equal(f.window.eywaTravel,null);
  f.expire();assert.equal(f.window.eywaTravel.pending,true);
 });
+test('mot sans sens : un résultat étranger hors zone compte comme introuvable',async()=>{
+ const loin={geometry:{type:'Point',coordinates:[-100,31]},properties:{label:'XQZ Lake, États-Unis',type:'place',kind:'water',countrycode:'US'}};
+ const f=formulaireLieu({search:async()=>[loin],eventTrip:async()=>{throw Error('x')},inside:false});
+ f.type('xqzwvk');f.window.continuerLieu();await tick();
+ assert.equal(f.nodes['lieu-input'].value,'xqzwvk');assert.match(f.nodes['travel-status'].textContent,/Vérifiez/);
+ f.window.continuerLieu();await tick();assert.equal(f.window.eywaTravel.pending,true);
+});

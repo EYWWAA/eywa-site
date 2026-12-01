@@ -89,7 +89,12 @@
     var controller=new AbortController(),timeout=setTimeout(function(){controller.abort();},DELAI_MAX);
     try{
       var features=await EywaTravelPlaces.search(query,{signal:controller.signal});if(ticket!==version)return;
-      if(!features.length){
+      /* Un résultat hors zone et hors de France pour un mot mal tapé (« xqzwvk »
+         donnait un lac aux États-Unis) compte comme introuvable. */
+      var utiles=features.filter(function(f){
+        try{return EywaServiceArea.contains(f.geometry.coordinates)||(f.properties||{}).countrycode==='FR';}catch(e){return true;}
+      });
+      if(!utiles.length){
         essaisIntrouvables++;
         if(essaisIntrouvables>=2){proposerSansDeplacement('Lieu toujours introuvable.');return;}
         enCours=false;suivant(true);
@@ -97,7 +102,7 @@
         return;
       }
       essaisIntrouvables=0;
-      features=classerLieux(features);
+      features=classerLieux(utiles);
       /* Le lieu ne sert qu'à estimer le déplacement : l'adresse exacte est
          demandée à la réservation. On retient donc le premier résultat sans
          rien faire cliquer, et on laisse les autres accessibles au cas où la
