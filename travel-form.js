@@ -1,8 +1,14 @@
-/* Recherche explicite d’adresse et calcul avant progression dans le devis. */
+/* Recherche d’adresse et calcul du trajet avant de passer à la question suivante.
+   Règle de Louis (01/12/2026) : le devis fait d’abord vraiment l’effort de trouver
+   le lieu, y compris quand il est mal tapé. Il ne laisse passer en « lieu à
+   confirmer » que si la recherche bloque, prend trop de temps, ou ne trouve
+   toujours rien après une deuxième tentative. */
 (function(){
   'use strict';
   var input=document.getElementById('lieu-input'), status=document.getElementById('travel-status'), results=document.getElementById('travel-results');
-  var version=0;
+  var version=0, essaisIntrouvables=0, enCours=false;
+  /* Au-delà de ce délai, recherche et calcul du trajet compris, le visiteur peut continuer. */
+  var DELAI_MAX=12000;
   window.eywaTravel=null;
 
   function suivant(actif){
@@ -17,33 +23,29 @@
       outwardKm:0,outwardMinutes:0,lodgingRequired:false,coordinates:null,
       country:'FR',label:input.value.trim(),approximate:true,pending:true};
   }
-  /* Le lieu ne doit jamais bloquer le devis : dès trois caractères saisis, on
-     peut continuer. Une recherche réussie remplace ensuite cet état par le
-     trajet réel. Si les scripts de recherche ou le réseau sont en panne, le
-     visiteur passe quand même. */
+  /* Toute modification du lieu annule le calcul précédent. Le bouton reste
+     actif dès trois caractères, mais il lance d’abord la recherche. */
   window.checkS2=function(){
-    version++;results.replaceChildren();status.textContent='';
-    if(input.value.trim().length>=3){window.eywaTravel=deplacementAConfirmer();suivant(true);}
-    else{window.eywaTravel=null;suivant(false);}
+    version++;enCours=false;results.replaceChildren();status.textContent='';
+    window.eywaTravel=null;suivant(input.value.trim().length>=3);
   };
+  /* Bouton « Continuer → » : si le lieu est déjà trouvé (ou accepté « à
+     confirmer » après un échec), on avance ; sinon on cherche d’abord. */
+  window.continuerLieu=function(){
+    if(window.eywaTravel){window.go('s2','s3',2);return;}
+    if(!enCours)window.findEventAddress();
+  };
+  input.addEventListener('keydown',function(e){if(e.key==='Enter'){e.preventDefault();window.continuerLieu();}});
 
   /* Si la recherche ou le trajet échouent, le devis ne doit pas être bloqué :
      on laisse continuer avec un déplacement « à confirmer », chiffré avec
      Louis plus tard. Le prix de la prestation, lui, reste exact. */
   function proposerSansDeplacement(message){
+    version++;enCours=false;
     results.replaceChildren();
-    status.textContent=message;
-    var bouton=document.createElement('button');
-    bouton.type='button';bouton.className='travel-result travel-result-fallback';
-    bouton.textContent='Continuer';
-    bouton.addEventListener('click',function(){
-      version++;
-      window.eywaTravel=deplacementAConfirmer();
-      results.replaceChildren();
-      status.textContent='Lieu à confirmer : nous le validerons avec vous avant la réservation.';
-      suivant(true);
-    });
-    results.append(bouton);
+    window.eywaTravel=deplacementAConfirmer();
+    status.textContent=message+' Vous pouvez continuer : nous validerons le lieu avec vous avant la réservation.';
+    suivant(true);
   }
 
   /* Les autres résultats, repliés : on ne les montre que pour corriger. */
@@ -64,11 +66,21 @@
     if(query.length<3){status.textContent='Indiquez une adresse ou une ville pour rechercher le lieu.';return;}
     if(typeof EywaTravelPlaces==='undefined'){
       proposerSansDeplacement('La recherche de lieu n’a pas pu être chargée.');return;}
+    enCours=true;suivant(false);
     status.textContent='Recherche de votre lieu…';
-    var controller=new AbortController(),timeout=setTimeout(function(){controller.abort();},15000);
+    /* Si la recherche et le calcul du trajet dépassent DELAI_MAX, on laisse passer. */
+    setTimeout(function(){if(ticket<=version&&enCours&&!window.eywaTravel)proposerSansDeplacement('La recherche prend plus de temps que prévu.');},DELAI_MAX);
+    var controller=new AbortController(),timeout=setTimeout(function(){controller.abort();},DELAI_MAX);
     try{
       var features=await EywaTravelPlaces.search(query,{signal:controller.signal});if(ticket!==version)return;
-      if(!features.length){proposerSansDeplacement('Lieu introuvable. Réessayez avec la ville ou le code postal, ou continuez sans.');return;}
+      if(!features.length){
+        essaisIntrouvables++;
+        if(essaisIntrouvables>=2){proposerSansDeplacement('Lieu toujours introuvable.');return;}
+        enCours=false;suivant(true);
+        status.textContent='Nous ne trouvons pas « '+query+' ». Vérifiez l’orthographe, ou indiquez la ville ou le code postal, puis réessayez.';
+        return;
+      }
+      essaisIntrouvables=0;
       /* Le lieu ne sert qu'à estimer le déplacement : l'adresse exacte est
          demandée à la réservation. On retient donc le premier résultat sans
          rien faire cliquer, et on laisse les autres accessibles au cas où la
@@ -79,23 +91,24 @@
     finally{clearTimeout(timeout);}
   };
   async function selectAddress(feature,ticket){
-    if(ticket!==version)return;ticket=++version;
+    if(ticket!==version)return;ticket=++version;enCours=true;suivant(false);
     input.value=feature.properties.label;status.textContent='Vérification du lieu…';
     try{
       if(!window.EywaServiceArea)throw new Error();
       if(!EywaServiceArea.contains(feature.geometry.coordinates)){
+        enCours=false;
         status.textContent='Votre lieu se situe au-delà de notre rayon de 300 km. Contactez-nous pour une demande spécifique.';
         return;
       }
-    }catch(e){status.textContent='Ce lieu n’a pas pu être vérifié. Sélectionnez un autre résultat ou contactez-nous.';return;}
+    }catch(e){proposerSansDeplacement('Ce lieu n’a pas pu être vérifié.');return;}
     try{
       if(!window.EYWA_TRAVEL_ORIGIN)throw new Error();
       var trip=await EywaTravelRoute.eventTrip(window.EYWA_TRAVEL_ORIGIN,feature.geometry.coordinates,feature.properties.countrycode);
       if(ticket!==version)return;
       var cost=EywaTravelPricing.calculate(trip.roundTripKm,trip.roundTripMinutes,trip.outwardKm);
       window.eywaTravel=Object.assign(cost,{localFree:trip.localFree===true,coordinates:feature.geometry.coordinates,country:feature.properties.countrycode,outwardMinutes:trip.outwardMinutes,lodgingRequired:trip.lodgingRequired,label:input.value,approximate:feature.properties.type!=='housenumber'});
-      status.textContent=trip.localFree?'Lieu reconnu.':'';
-      
+      enCours=false;
+      status.textContent='Lieu trouvé : '+input.value+'.';
       suivant(true);
     }catch(e){if(ticket===version)proposerSansDeplacement('Le lieu est reconnu, mais le trajet n’a pas pu être calculé.');}
   }

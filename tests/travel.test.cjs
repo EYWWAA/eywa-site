@@ -55,3 +55,45 @@ test('rayon gratuit de 20 km inclus ; juste au-delà, calcul complet et erreur s
  await assert.rejects(route.eventTrip(origin,point(25),'FR',async()=>{throw Error('Routing unavailable')}));
  await assert.rejects(route.eventTrip(origin,[NaN,49.77],'FR',fetcher));
 });
+
+/* Formulaire du lieu (Louis, 01/12/2026) : on cherche d'abord vraiment le lieu ;
+   « lieu à confirmer » seulement si la recherche bloque, est trop lente ou ne
+   trouve toujours rien après deux essais. */
+function formulaireLieu({search,eventTrip,inside=true}){
+ const el=()=>{const e={value:'',textContent:'',disabled:false,children:[],classList:{toggle(){}},listeners:{},
+  replaceChildren(){e.children=[];},append(...c){e.children.push(...c);},addEventListener(t,f){e.listeners[t]=f;}};return e;};
+ const nodes={'lieu-input':el(),'travel-status':el(),'travel-results':el(),btn2:el()};
+ const steps=[];let timers=[];
+ const window={EywaTravelPlaces:{search},EywaServiceArea:{contains:()=>inside},EYWA_TRAVEL_ORIGIN:[4.74,49.77],
+  EywaTravelRoute:{eventTrip},EywaTravelPricing:pricing,go:(a,b)=>steps.push(b)};
+ Object.assign(window,{document:{getElementById:id=>nodes[id],createElement:()=>el()},AbortController,
+  setTimeout:(f,ms)=>{timers.push(f);return timers.length;},clearTimeout(){}});window.window=window;
+ vm.createContext(window);vm.runInContext(fs.readFileSync('travel-form.js','utf8'),window);
+ return {nodes,steps,window,expire:()=>{const t=timers;timers=[];t.forEach(f=>f());},type(v){nodes['lieu-input'].value=v;window.checkS2();}};
+}
+const lieu=(label,coords=[4.03,49.25])=>({geometry:{type:'Point',coordinates:coords},properties:{label,type:'municipality',countrycode:'FR'}});
+const tick=()=>new Promise(r=>setImmediate(r));
+test('lieu : le bouton Continuer lance la recherche au lieu de passer sans chercher',async()=>{
+ const queries=[];const f=formulaireLieu({search:async q=>{queries.push(q);return [lieu('Reims 51100')];},eventTrip:async()=>({roundTripKm:300,roundTripMinutes:200,outwardKm:150,outwardMinutes:100,lodgingRequired:false,localFree:false})});
+ f.type('Reimss');assert.equal(f.window.eywaTravel,null);
+ f.window.continuerLieu();await tick();await tick();
+ assert.deepEqual(queries,['Reimss']);assert.equal(f.steps.length,0);
+ assert.equal(f.nodes['lieu-input'].value,'Reims 51100');assert.equal(f.window.eywaTravel.total,45);assert.equal(f.window.eywaTravel.pending,undefined);
+ f.window.continuerLieu();assert.deepEqual(f.steps,['s3']);
+});
+test('lieu introuvable : on redemande une fois, puis on laisse passer en lieu à confirmer',async()=>{
+ const f=formulaireLieu({search:async()=>[],eventTrip:async()=>{throw Error('x')}});
+ f.type('zzzz');f.window.continuerLieu();await tick();
+ assert.equal(f.window.eywaTravel,null);assert.match(f.nodes['travel-status'].textContent,/Vérifiez l’orthographe/);
+ f.window.continuerLieu();await tick();
+ assert.equal(f.window.eywaTravel.pending,true);f.window.continuerLieu();assert.deepEqual(f.steps,['s3']);
+});
+test('recherche ou trajet en panne ou trop lents : on laisse passer en lieu à confirmer',async()=>{
+ const panne=formulaireLieu({search:async()=>{throw Error('down')},eventTrip:async()=>{throw Error('x')}});
+ panne.type('Reims');panne.window.continuerLieu();await tick();assert.equal(panne.window.eywaTravel.pending,true);
+ const trajet=formulaireLieu({search:async()=>[lieu('Reims')],eventTrip:async()=>{throw Error('Routing unavailable')}});
+ trajet.type('Reims');trajet.window.continuerLieu();await tick();await tick();assert.equal(trajet.window.eywaTravel.pending,true);
+ const lent=formulaireLieu({search:()=>new Promise(()=>{}),eventTrip:async()=>{throw Error('x')}});
+ lent.type('Reims');lent.window.continuerLieu();await tick();assert.equal(lent.window.eywaTravel,null);
+ lent.expire();assert.equal(lent.window.eywaTravel.pending,true);lent.window.continuerLieu();assert.deepEqual(lent.steps,['s3']);
+});

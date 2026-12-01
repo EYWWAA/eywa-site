@@ -415,12 +415,12 @@
       <div class="question">Où se déroule votre événement&nbsp;?</div>
       <div class="question-sub">La ville suffit pour préparer votre proposition. L’adresse exacte vous sera demandée à la réservation.</div>
       <input type="text" id="lieu-input" placeholder="Ville ou code postal" oninput="checkS2()">
-      <button type="button" class="btn-fq" onclick="findEventAddress()">Continuer</button>
+      <button type="button" class="btn-fq" onclick="findEventAddress()">Rechercher le lieu</button>
       <div id="travel-results"></div><p id="travel-status" role="status" aria-live="polite"></p><p style="font-size:11px">Lieux : <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener noreferrer">© OpenStreetMap</a>. Votre lieu est transmis aux services de recherche et d’itinéraire.</p>
       <p style="font-size:13px;line-height:1.5">Dans un <a href="zone-intervention.html?v=20261007-zone-300km">rayon de 300 km autour de Charleville-Mézières</a>. Au-delà, <a href="contact.html">contactez-nous</a> pour une demande spécifique.</p>
       <div class="btn-row">
         <button class="btn-back" onclick="go('s2','s1',0)">← Retour</button>
-        <button class="btn-next disabled" id="btn2" onclick="go('s2','s3',2)">Continuer →</button>
+        <button class="btn-next disabled" id="btn2" onclick="window.continuerLieu?continuerLieu():go('s2','s3',2)">Continuer →</button>
       </div>
     </div>
 
@@ -1000,7 +1000,7 @@
 <script src="devis-pickers.js?v=20261113-forfait-options"></script>
 <script src="quote-edit.js?v=20261121-modifier"></script>
 <script src="brand-options.js?v=20261006-publication" defer></script>
-<script src="travel-pricing.js?v=20261126-km15"></script><script src="travel-route.js?v=20261015-local20"></script><script src="travel-origin.js?v=20261006-publication"></script><script src="service-area.js?v=20261007-zone-300km"></script><script src="travel-places.js?v=20261007-zone-300km"></script><script src="travel-form.js?v=20261126-sans-trajet"></script>
+<script src="travel-pricing.js?v=20261126-km15"></script><script src="travel-route.js?v=20261015-local20"></script><script src="travel-origin.js?v=20261006-publication"></script><script src="service-area.js?v=20261007-zone-300km"></script><script src="travel-places.js?v=20261007-zone-300km"></script><script src="travel-form.js?v=20261201-recherche-avant"></script>
 <script src="eywa-assistant.js?v=20261109-confidentialite" defer></script>
 </body>
 </html>
