@@ -10,7 +10,7 @@
   var parts=[p.name,street,locality,p.country].filter(Boolean);
   parts=parts.filter(function(v,i){return parts.indexOf(v)===i;});
   if(!parts.length)return null;
-  return {geometry:feature.geometry,properties:{label:parts.join(', '),type:p.housenumber?'housenumber':'place',countrycode:(p.countrycode||'').toUpperCase()}};
+  return {geometry:feature.geometry,properties:{label:parts.join(', '),type:p.housenumber?'housenumber':'place',kind:p.type||'',countrycode:(p.countrycode||'').toUpperCase()}};
  }
  /* Photon sert la recherche internationale, l'IGN ne couvre que la France.
     Photon doit donc avoir son propre délai, court : sans lui, un service

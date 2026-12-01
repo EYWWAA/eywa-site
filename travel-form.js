@@ -6,7 +6,7 @@
 (function(){
   'use strict';
   var input=document.getElementById('lieu-input'), status=document.getElementById('travel-status'), results=document.getElementById('travel-results');
-  var version=0, essaisIntrouvables=0, enCours=false;
+  var version=0, essaisIntrouvables=0, enCours=false, recherche=0;
   /* Au-delà de ce délai, recherche et calcul du trajet compris, le visiteur peut continuer. */
   var DELAI_MAX=12000;
   window.eywaTravel=null;
@@ -48,6 +48,21 @@
     suivant(true);
   }
 
+  /* Le service de recherche classe parfois en premier une rue étrangère au nom
+     proche (« Reimss » donnait une Reimsstraat aux Pays-Bas avant Reims). On
+     préfère donc, à pertinence égale : les lieux dans notre zone, en France,
+     les villes plutôt que les rues. L’ordre du service départage le reste. */
+  var VILLES=['city','town','village','municipality','locality','district','hamlet'];
+  function classerLieux(features){
+    return features.map(function(f,i){
+      var p=f.properties||{},score=0;
+      try{if(window.EywaServiceArea&&!EywaServiceArea.contains(f.geometry.coordinates))score+=4;}catch(e){}
+      if(p.countrycode&&p.countrycode!=='FR')score+=2;
+      if(p.kind&&VILLES.indexOf(p.kind)<0&&p.type!=='housenumber')score+=1;
+      return {f:f,score:score,i:i};
+    }).sort(function(a,b){return a.score-b.score||a.i-b.i;}).map(function(x){return x.f;});
+  }
+
   /* Les autres résultats, repliés : on ne les montre que pour corriger. */
   function proposerAutresLieux(autres){
     var bloc=document.createElement('details');bloc.className='travel-others';
@@ -66,10 +81,11 @@
     if(query.length<3){status.textContent='Indiquez une adresse ou une ville pour rechercher le lieu.';return;}
     if(typeof EywaTravelPlaces==='undefined'){
       proposerSansDeplacement('La recherche de lieu n’a pas pu être chargée.');return;}
-    enCours=true;suivant(false);
+    enCours=true;suivant(false);var cetteRecherche=++recherche;
     status.textContent='Recherche de votre lieu…';
-    /* Si la recherche et le calcul du trajet dépassent DELAI_MAX, on laisse passer. */
-    setTimeout(function(){if(ticket<=version&&enCours&&!window.eywaTravel)proposerSansDeplacement('La recherche prend plus de temps que prévu.');},DELAI_MAX);
+    /* Si la recherche et le calcul du trajet dépassent DELAI_MAX, on laisse passer.
+       Le minuteur ne vaut que pour cette recherche-ci, pas pour une plus récente. */
+    setTimeout(function(){if(cetteRecherche===recherche&&enCours&&!window.eywaTravel)proposerSansDeplacement('La recherche prend plus de temps que prévu.');},DELAI_MAX);
     var controller=new AbortController(),timeout=setTimeout(function(){controller.abort();},DELAI_MAX);
     try{
       var features=await EywaTravelPlaces.search(query,{signal:controller.signal});if(ticket!==version)return;
@@ -81,6 +97,7 @@
         return;
       }
       essaisIntrouvables=0;
+      features=classerLieux(features);
       /* Le lieu ne sert qu'à estimer le déplacement : l'adresse exacte est
          demandée à la réservation. On retient donc le premier résultat sans
          rien faire cliquer, et on laisse les autres accessibles au cas où la

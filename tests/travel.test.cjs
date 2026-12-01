@@ -69,7 +69,7 @@ function formulaireLieu({search,eventTrip,inside=true}){
  Object.assign(window,{document:{getElementById:id=>nodes[id],createElement:()=>el()},AbortController,
   setTimeout:(f,ms)=>{timers.push(f);return timers.length;},clearTimeout(){}});window.window=window;
  vm.createContext(window);vm.runInContext(fs.readFileSync('travel-form.js','utf8'),window);
- return {nodes,steps,window,expire:()=>{const t=timers;timers=[];t.forEach(f=>f());},type(v){nodes['lieu-input'].value=v;window.checkS2();}};
+ return {nodes,steps,window,timers:()=>timers,expire:()=>{const t=timers;timers=[];t.forEach(f=>f());},type(v){nodes['lieu-input'].value=v;window.checkS2();}};
 }
 const lieu=(label,coords=[4.03,49.25])=>({geometry:{type:'Point',coordinates:coords},properties:{label,type:'municipality',countrycode:'FR'}});
 const tick=()=>new Promise(r=>setImmediate(r));
@@ -96,4 +96,19 @@ test('recherche ou trajet en panne ou trop lents : on laisse passer en lieu à c
  const lent=formulaireLieu({search:()=>new Promise(()=>{}),eventTrip:async()=>{throw Error('x')}});
  lent.type('Reims');lent.window.continuerLieu();await tick();assert.equal(lent.window.eywaTravel,null);
  lent.expire();assert.equal(lent.window.eywaTravel.pending,true);lent.window.continuerLieu();assert.deepEqual(lent.steps,['s3']);
+});
+test('lieu mal tapé : la ville française de notre zone passe avant une rue étrangère au nom proche',async()=>{
+ const rue={geometry:{type:'Point',coordinates:[4.49,52.06]},properties:{label:'Reimsstraat, Zoetermeer, Pays-Bas',type:'place',kind:'street',countrycode:'NL'}};
+ const ville={geometry:{type:'Point',coordinates:[4.03,49.25]},properties:{label:'Reims, 51100, France',type:'place',kind:'city',countrycode:'FR'}};
+ const f=formulaireLieu({search:async()=>[rue,ville],eventTrip:async()=>({roundTripKm:300,roundTripMinutes:200,outwardKm:150,outwardMinutes:100,lodgingRequired:false,localFree:false})});
+ f.type('Reimss');f.window.continuerLieu();await tick();await tick();
+ assert.equal(f.nodes['lieu-input'].value,'Reims, 51100, France');
+});
+test('le délai d’une ancienne recherche ne fait pas passer une nouvelle recherche en lieu à confirmer',async()=>{
+ let n=0;const f=formulaireLieu({search:()=>++n===1?Promise.resolve([lieu('Sedan')]):new Promise(()=>{}),eventTrip:async()=>({roundTripKm:20,roundTripMinutes:20,outwardKm:10,outwardMinutes:10,lodgingRequired:false,localFree:true})});
+ f.type('Sedan');f.window.continuerLieu();await tick();await tick();assert.equal(f.window.eywaTravel.pending,undefined);
+ const anciens=f.timers().slice();
+ f.type('Reims');f.window.continuerLieu();await tick();
+ anciens.forEach(t=>t());assert.equal(f.window.eywaTravel,null);
+ f.expire();assert.equal(f.window.eywaTravel.pending,true);
 });
