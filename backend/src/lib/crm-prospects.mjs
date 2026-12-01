@@ -5,7 +5,7 @@ import {createMeetings,parisTime} from './crm-meetings.mjs';
 export {parisTime};
 
 
-export const SECTORS=['salon','retail','banque','immobilier','auto','tech','agence','lieux','autres'];
+export const SECTORS=['salon','retail','banque','immobilier','auto','tech','interne','agence','lieux','autres'];
 export const statuses={'a-inviter':'À inviter',invitation:'Invitation en attente','a-contacter':'À contacter',contacte:'Contacté',repondu:'A répondu',rdv:'Rendez-vous',devis:'Devis envoyé',gagne:'Client',perdu:'Sans suite'};
 export const sources={linkedin:'LinkedIn',mail:'E-mail',telephone:'Téléphone',salon:'Salon ou événement',recommandation:'Recommandation',autre:'Autre'};
 export const kinds={linkedin:'Message LinkedIn',mail_out:'E-mail envoyé',mail_in:'E-mail reçu',call:'Appel',meeting:'Rendez-vous',note:'Note'};
