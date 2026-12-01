@@ -44,7 +44,7 @@ export function quoteMail(q,admin=false,{document=false}={}){
  const primary=url(destination),reference=q.reference||'Devis EYWA';
  const included='Coffee bar mobile, '+plural(q.staff||Math.max(1,Math.ceil((q.guests||50)/((q.hours||1.5)*50))),'barista professionnel','baristas professionnels')+', service jusqu’à '+esc(q.guests||50)+' invités et boissons préparées à la demande.';
  const contactRows=admin?[['Client',q.name],['Société',q.company],['E-mail',q.email],['Téléphone',q.phone]].filter(([,v])=>v):[];
- const eventRows=[['Événement',q.eventType||'Votre événement'],['Date',date(q.date)],['Service',schedule(q)],['Format',plural(q.guests||50,'invité','invités')+' · '+duration(q.hours||1.5)+(q.days>1?' par jour · '+plural(q.days,'jour','jours'):'')],['Lieu',q.location||'À préciser']];
+ const eventRows=[['Événement',q.eventType||'Votre événement'],['Date',date(q.date)],['Service',schedule(q)],['Format',plural(q.guests||50,'invité','invités')+' · '+duration(q.hours||1.5)+(q.days>1?' par jour · '+plural(q.days,'jour','jours'):'')],['Lieu',(q.location||'À préciser')+(q.travelPending?' (à confirmer avec EYWA)':'')],...(admin&&q.travelPending?[['Déplacement','À chiffrer : le trajet n’a pas pu être calculé, il n’est pas compris dans ce total']]:[])];
  const rows=items=>items.map(([label,value])=>`<tr><td style="width:105px;padding:7px 12px 7px 0;vertical-align:top;color:#75665b;font-size:13px">${esc(label)}</td><td style="padding:7px 0;font-size:14px;line-height:1.5;overflow-wrap:anywhere">${esc(value)}</td></tr>`).join('');
  const heading=admin?'Nouveau devis':'Votre devis EYWA';
  const intro=admin?'Pour '+(q.name||'votre client')+(q.company?' · '+q.company:''):'Bonjour '+(q.firstName||'')+', voici votre proposition.';

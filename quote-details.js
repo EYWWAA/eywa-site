@@ -35,6 +35,10 @@
   const km=Number(p.get('tk')), minutes=Number(p.get('tm'));
   const hasTravel=p.has('tk')&&p.has('tm')&&Number.isFinite(km)&&Number.isFinite(minutes)&&km>=0&&minutes>=0&&km<20000&&minutes<30000;
   const lodging=hasTravel&&Number(p.get('to'))>240;
+  /* Lieu non calculé au moment du devis : le devis existe, mais le paiement en
+     ligne exige un trajet chiffré. On finalise avec EYWA (Louis, 01/12/2026). */
+  const travelPending=!p.get('lat')||!p.get('lng');
+  const finalizeWithEywa=lodging||travelPending;
   const travel=hasTravel?EywaTravelPricing.calculate(km,minutes,p.has('tw')?Number(p.get('tw')):undefined).total:0;
 
   const text = (id,value) => document.getElementById(id).textContent=value;
@@ -91,11 +95,12 @@
     if(lodging)lines.append(makeLine('Hébergement du barista','À confirmer','Le trajet aller dépasse quatre heures. Un logement sur place est à prévoir pour le ou les baristas. Le nombre de nuits et le montant seront précisés avec vous avant réservation. Ce coût n’est pas inclus dans le total affiché.'));
     const protectedAmount=options.filter(o=>o.selected).reduce((n,o)=>n+o.price,0)+rushCups();
     const total=Math.round((service+travel+options.filter(o=>o.selected).reduce((n,o)=>n+o.price,0)+rushCups())*100)/100;
+    if(travelPending)lines.append(makeLine('Lieu de l’événement','À confirmer','Nous confirmons le lieu avec vous avant la réservation.'));
     if(lodging)document.querySelector('.price-lbl').textContent='Prestation · hébergement éventuel non compris';
     document.getElementById('price-main').innerHTML=EywaLaunchOffer.priceHTML(total,protectedAmount);document.getElementById('dock-total').innerHTML=EywaLaunchOffer.priceHTML(total,protectedAmount);
     const next=new URLSearchParams(p);next.set('v','20261113-forfait-options');next.set('pr',total);next.set('options',JSON.stringify(options.filter(o=>o.selected).map(o=>o.name)));next.set('dy',days);
     history.replaceState(null,'',location.pathname+'?'+next.toString()+location.hash);
-    ['main','bottom','dock'].forEach(id=>{const button=document.getElementById('btn-reserve-'+id);button.href=lodging?'contact.html':'reservation.html?'+next.toString();if(lodging)button.textContent='Finaliser avec EYWA';});
+    ['main','bottom','dock'].forEach(id=>{const button=document.getElementById('btn-reserve-'+id);button.href=finalizeWithEywa?'contact.html':'reservation.html?'+next.toString();if(finalizeWithEywa)button.textContent='Finaliser avec EYWA';});
     if (window.EywaQuoteValidity) window.EywaQuoteValidity.applyToQuote(next);
   }
   options.forEach(o=>{
