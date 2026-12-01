@@ -273,3 +273,28 @@ button.secondary.danger{color:var(--danger);border-color:#e7c4b8}
 .prospect-stats .stat.offer{border-color:var(--accent);background:#f7ece3}.prospect-stats .stat.offer.on{background:var(--green);color:#fffdf8}
 .ev-photos{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:10px}.ev-photos .button{margin:0}a.ev-photo-link{display:inline-block;border:1px solid var(--line);border-radius:20px;padding:3px 11px;font-size:12px;text-decoration:none;background:var(--soft);white-space:nowrap}
 .rdv-row{display:flex;justify-content:space-between;gap:14px;align-items:center;padding:13px 0;border-bottom:1px solid var(--line);flex-wrap:wrap}.rdv-row:last-child{border-bottom:0}.rdv-row small{display:block;margin-top:4px}.rdv-row b::first-letter{text-transform:uppercase}.rdv-actions{display:flex;gap:8px;flex-wrap:wrap}.rdv-step{background:var(--paper);border:1px solid var(--line);border-radius:12px;padding:14px 16px;margin-bottom:10px}.rdv-step h3{display:flex;gap:9px;align-items:center;flex-wrap:wrap;margin-bottom:8px}.rdv-step h3 span{background:var(--green);color:#fffdf8;border-radius:50%;width:23px;height:23px;display:inline-grid;place-items:center;font-size:12px}.rdv-step h3 small{font-weight:normal}.rdv-step ul{margin:0;padding-left:18px}.rdv-step li{margin:6px 0;line-height:1.55}.rdv-step q{font-style:italic}.rdv-own{background:var(--soft);border-radius:12px;padding:14px 16px;margin-bottom:12px}.rdv-own p{margin:0;line-height:1.6;white-space:pre-line}
+
+/* Menu en accordéon (01/12/2026) : un groupe ouvert à la fois */
+nav button.nav-group{display:flex;align-items:center;justify-content:space-between;width:100%;background:none;border:0;cursor:pointer;padding:6px 12px;margin:14px 0 2px;font-size:10px;font-weight:bold;letter-spacing:1.6px;text-transform:uppercase;color:#9a8f80}
+nav button.nav-group:first-child{margin-top:4px}
+nav button.nav-group:hover{color:var(--ink)}
+nav button.nav-group i{font-style:normal;font-size:11px;transition:transform .15s}
+nav button.nav-group[aria-expanded="false"] i{transform:rotate(-90deg)}
+nav button[data-group].folded{display:none}
+@media(max-width:720px){aside nav button.nav-group{display:flex;grid-column:1/-1;margin:8px 0 0;padding:8px 4px}}
+/* Carnet : chapitres */
+.nb-tabs{display:flex;gap:6px;flex-wrap:wrap;margin:0 0 16px}
+.nb-tabs button{border-radius:999px;padding:8px 14px}
+.nb-tabs button[aria-pressed="false"]{background:var(--paper);color:var(--ink);border:1px solid var(--line)}
+.journal-entry{border-left:3px solid var(--line);padding:4px 0 10px 14px;margin:0 0 12px}
+.journal-entry p{white-space:pre-wrap;margin:6px 0}
+.note-memo p{white-space:pre-wrap}
+/* Accueil : objectif du mois */
+.goal-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:12px;margin:0 0 16px}
+.goal{background:var(--paper);border:1px solid var(--line);border-radius:14px;padding:16px;text-align:left;cursor:pointer;color:var(--ink)}
+.goal span{display:block;font-size:11px;letter-spacing:1.2px;text-transform:uppercase;color:var(--muted)}
+.goal strong{display:block;font-size:28px;margin:6px 0}
+.goal small{color:var(--muted)}
+.goal .meter{height:8px;border-radius:99px;background:var(--line);overflow:hidden;margin:8px 0 4px}
+.goal .meter b{display:block;height:100%;background:#243d32;border-radius:99px}
+.today-list .note-task{margin:0 0 6px}

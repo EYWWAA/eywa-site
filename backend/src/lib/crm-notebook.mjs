@@ -2,7 +2,7 @@
 import {randomUUID} from 'node:crypto';
 import policy from './booking-policy.cjs';
 
-export const noteKinds={task:'Tâche',idea:'Idée',memo:'Mémo'};
+export const noteKinds={task:'Tâche',idea:'Idée',memo:'Mémo',journal:'Journal'};
 export const ideaStatuses={'a-creuser':'À creuser',retenue:'Retenue',abandonnee:'Abandonnée'};
 const fail=(s,status=400)=>{throw Object.assign(Error(s),{status});};
 const text=(s,n)=>String(s??'').trim().slice(0,n);
@@ -17,7 +17,7 @@ export function createNotebook(env){
    if(!(b.kind in noteKinds))fail('Type invalide.');
    const title=text(b.title,300);if(!title)fail('Donnez un titre.');
    const status=b.kind==='idea'?(b.status in ideaStatuses?b.status:'a-creuser'):b.kind==='task'?(b.status==='done'?'done':'todo'):'';
-   const row=[b.kind,title,text(b.details,6000),text(b.category,80),status,b.kind==='task'?day(b.dueDate):null,b.kind==='task'&&b.recurring===true?1:0];
+   const row=[b.kind,title,text(b.details,6000),text(b.category,80),status,b.kind==='task'?day(b.dueDate):b.kind==='journal'?(day(b.dueDate)||today):null,b.kind==='task'&&b.recurring===true?1:0];
    if(b.id){const r=await sql('UPDATE eywa_crm_notes SET kind=?,title=?,details=?,category=?,status=?,due_date=?,recurring=?,updated_at=? WHERE id=? RETURNING id',...row,now,text(b.id,100)).first();if(!r)fail('Élément introuvable.',404);return {ok:true,id:r.id};}
    const id=randomUUID(),pos=(await sql('SELECT COALESCE(MAX(position),0)+1 AS p FROM eywa_crm_notes WHERE kind=?',b.kind).first()).p;
    await sql('INSERT INTO eywa_crm_notes(id,kind,title,details,category,status,due_date,recurring,position,created_at,updated_at) VALUES(?,?,?,?,?,?,?,?,?,?,?)',id,...row,pos,now,now).run();
