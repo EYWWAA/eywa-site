@@ -404,8 +404,8 @@ function eventPage(e,id){const q=e.data,t=q.timeline||{},d=q.bookingDetails||{},
   +'<div><span>État</span><strong><em class="fe-state '+stateCls+'">'+esc(stateLabel)+'</em></strong><small>'+(xl?esc(xl.text):quoteOnly?'':staffN+'/'+need+' barista'+(need>1?'s':'')+(total?' · '+euro(total):''))+'</small></div>'
   +'</div>';
  let h='<div class="fe-head"><button class="crumb" data-view="'+(quoteOnly?'dossiers':'calendar')+'">← Retour</button><div class="fe-title"><h2>'+esc(q.name||'Événement')+'</h2><p class="fe-ref">'+esc(ref||id.slice(0,14))+(q.company?' · '+esc(q.company):'')+'</p></div><div class="fe-acts">'+acts+'</div></div>'+band;
- const tabs=quoteOnly?[['overview','ⓘ','Infos'],['billing','€','Devis Factures']]
-  :[['overview','ⓘ','Infos'],['billing','€','Devis Factures'],['drinks','☕','Menu'],['gear','▣','Matériel'],['staff','👤','Personnel'],['day','◷','Jour J']];
+ const tabs=quoteOnly?[['overview','ⓘ','Infos'],['billing','€','Devis & factures']]
+  :[['overview','ⓘ','Infos'],['billing','€','Devis & factures'],['drinks','☕','Menu'],['gear','▣','Matériel'],['staff','👤','Personnel'],['day','◷','Jour J']];
  if(!tabs.some(x=>x[0]===evTab))evTab='overview';
  h+='<div class="fe-tabs" role="tablist">'+tabs.map(([k,i,l])=>'<button role="tab" data-ev-tab="'+k+'" aria-selected="'+(evTab===k)+'" class="'+(evTab===k?'active':'')+'"><b aria-hidden="true">'+i+'</b>'+l+(k==='day'&&brief.length?' <small>'+briefDone+'/'+brief.length+'</small>':'')+'</button>').join('')+'</div>';
  const fc=(cls,icon,title,body,extra='')=>'<section class="fe-card '+cls+'"><div class="fe-card-head"><i aria-hidden="true">'+icon+'</i><h3>'+title+'</h3>'+extra+'</div>'+body+'</section>';
