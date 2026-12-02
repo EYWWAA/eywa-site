@@ -552,3 +552,5 @@ nav{gap:5px}
 .nt-open small{overflow:hidden;text-overflow:ellipsis;white-space:nowrap!important}
 .task-detail-actions{margin-top:18px;display:flex;gap:10px;flex-wrap:wrap}
 .rt a{color:var(--green);font-weight:600}
+/* Menu « verre sur la photo » (accueil, ordinateur) */
+@media(min-width:721px){body.is-home .bb-bg{left:0}body.is-home aside{margin:14px 0 14px 14px;height:calc(100svh - 28px);top:14px;z-index:6;align-self:start;border-radius:22px;border:1px solid rgba(255,255,255,.5);background:rgba(255,255,255,.55);-webkit-backdrop-filter:blur(24px) saturate(1.2);backdrop-filter:blur(24px) saturate(1.2);box-shadow:0 10px 40px rgba(0,0,0,.12)}body.is-home .search-launch{background:rgba(255,255,255,.6)}body.is-home .nav-block{background:rgba(255,255,255,.45)}body.is-home nav .nav-top.active{background:rgba(36,61,50,.92)}body.is-home.bb-dark aside{background:rgba(30,32,30,.55);border-color:rgba(255,255,255,.15)}}
