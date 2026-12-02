@@ -35,6 +35,7 @@ export async function crmHTTP(request,env,ctx){
   if(path==='/espace/api/passkey-register'&&request.method==='POST')return json(200,await passkeys.register(body));
   if(path==='/espace/api/logout'&&request.method==='POST'){await logout(request,env);return json(200,{ok:true},{'Set-Cookie':'__Host-eywa_session=; Secure; HttpOnly; SameSite=Strict; Path=/; Max-Age=0'});}
   const crm=createCRM(env);
+  if(path==='/espace/api/weather'&&request.method==='GET'){try{const r=await fetch('https://api.open-meteo.com/v1/forecast?latitude=49.258&longitude=4.032&current=temperature_2m,relative_humidity_2m,weather_code,wind_speed_10m,surface_pressure&hourly=temperature_2m,weather_code&forecast_hours=8&timezone=Europe%2FParis&wind_speed_unit=ms');if(!r.ok)throw new Error();const w=await r.json();return json(200,{city:'Reims',current:w.current,hourly:w.hourly});}catch{return json(200,{city:'Reims',error:'Météo indisponible pour le moment.'});}}
   if(path==='/espace/api/overview'&&request.method==='GET'){await crm.sync();return json(200,{...await crm.overview(),bankRequests:await createBankPayments(env).pending()});}
   if(path==='/espace/api/prospect'&&request.method==='GET')return json(200,await createProspects(env).details(u.searchParams.get('id')||''));
   if(path==='/espace/api/event'&&request.method==='GET')return json(200,await crm.details(u.searchParams.get('id')||''));
