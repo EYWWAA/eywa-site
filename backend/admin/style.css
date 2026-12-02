@@ -544,3 +544,11 @@ nav{gap:5px}
 .nav-settings{padding-top:7px;padding-bottom:7px}
 .aside-bottom{margin-top:6px}
 }
+/* Tâches : la case coche, le texte ouvre le détail. */
+.note-task{cursor:default}
+.note-task .nt-check{cursor:pointer;padding:2px}
+.nt-open{background:none;border:0;padding:0;margin:0;text-align:left;font:inherit;color:inherit;cursor:pointer;min-width:0;box-shadow:none}
+.nt-open:hover b{text-decoration:underline}
+.nt-open small{overflow:hidden;text-overflow:ellipsis;white-space:nowrap!important}
+.task-detail-actions{margin-top:18px;display:flex;gap:10px;flex-wrap:wrap}
+.rt a{color:var(--green);font-weight:600}
