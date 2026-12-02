@@ -588,3 +588,15 @@ body.is-home.bb-dark aside{background:#fff;border-color:var(--line)}
 }
 .qa-item{display:block;width:100%;text-align:left}
 @media(min-width:721px){nav .nav-block .fly button[data-group]{padding:9px 12px}nav .nav-block .fly button[data-group] span{position:static;width:auto;height:auto;clip:auto}}
+
+/* Page Prospects façon BoothBook */
+body.is-prospects main>header{display:none}
+body.is-prospects main{max-width:none;padding:34px 40px 20px}
+body.is-prospects{background:#fafbfd}
+.bb-ph{display:flex;align-items:center;gap:10px;margin:0 0 18px;flex-wrap:wrap}.bb-ph h1{font:600 26px/1.2 Arial,Helvetica,sans-serif;letter-spacing:0;margin:0 14px 0 0;color:#1d1f24}
+.bb-ptabs{display:inline-flex;border:1px solid #d9dce3;border-radius:4px;overflow:hidden;background:#fff}.bb-ptabs button{background:#fff;color:#1d1f24;border:0;border-radius:0;padding:7px 14px;font-size:14px}.bb-ptabs button+button{border-left:1px solid #d9dce3}.bb-ptabs button.on{color:#3d5bdc}
+.bb-ph .grow{flex:1}.bb-ico{position:relative;background:none;border:0;color:#3d5bdc;padding:6px;border-radius:6px}.bb-ico:hover{background:#eef0fb;filter:none}.bb-dot{position:absolute;top:-2px;right:-2px;background:#e5484d;color:#fff;font:600 9px/14px Arial;width:14px;height:14px;border-radius:50%;text-align:center;font-style:normal}
+.bb-primary{background:#3d5bdc;color:#fff;border-radius:4px;padding:8px 16px;font-size:14px}
+.bb-pipe{display:flex;gap:0;margin:0 0 16px;overflow-x:auto}.bb-stage{flex:1;min-width:120px;background:#fff;color:#4b4f57;border:0;border-radius:0;padding:12px 8px;text-align:center;clip-path:polygon(0 0,calc(100% - 14px) 0,100% 50%,calc(100% - 14px) 100%,0 100%,14px 50%);margin-right:-8px;border-bottom:0}.bb-stage b{display:block;font:400 20px Arial;color:#1d1f24}.bb-stage span{font-size:13px;color:#8a8f99}.bb-stage.on{background:#e3f1fb}.bb-stage.on span{color:#3d5bdc}.bb-stage:hover{background:#f1f3f9;filter:none}
+.bb-filters{margin:0 0 14px}
+.bb-forms{display:flex;gap:16px;flex-wrap:wrap}.bb-form-card{display:flex;flex-direction:column;width:290px;background:#fff;border:1px solid #e6e8ee;border-radius:6px;overflow:hidden;text-decoration:none;color:#1d1f24;padding:0 0 14px}.bb-form-art{display:flex;height:130px;align-items:flex-end;justify-content:center}.bb-form-art i{display:block;width:90px;height:100px;background:#fff;border-radius:6px 6px 0 0}.bb-form-card b{padding:14px 16px 4px;font-size:15px}.bb-form-card small{padding:0 16px;color:#8a8f99}
