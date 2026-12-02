@@ -461,7 +461,7 @@ body.is-home main>header{display:none}
 body.is-home main{max-width:none;padding:0;position:relative;min-height:100svh}
 body.is-home footer{display:none}
 .bb{position:relative;min-height:100svh;padding:22px clamp(18px,3vw,48px) 40px;color:#2b2e2a;isolation:isolate}
-.bb-bg{position:fixed;inset:0;z-index:-1;background-size:cover;background-position:center;background-color:#f6f3ec}
+.bb-bg{position:fixed;inset:0;z-index:-1;background-size:cover;background-position:center bottom;background-color:#f6f3ec}
 body:not(.sidebar-hidden) .bb-bg{left:234px}
 .bb-top{display:flex;justify-content:flex-end;gap:8px;align-items:center;position:relative;min-height:36px;margin-bottom:14px}
 .bb-btn{border-radius:8px;padding:8px 14px;font-size:13.5px;background:var(--green);color:#fff;border:0}
