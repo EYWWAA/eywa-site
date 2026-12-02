@@ -531,3 +531,16 @@ body:not(.sidebar-hidden) .bb-bg{left:234px}
 .bb-dark .bb-cstep{background:rgba(255,255,255,.1)}
 .bb-dark .bb-clines div{border-color:rgba(255,255,255,.12)}
 @media (max-width:680px){.bb-calc{grid-template-columns:1fr}}
+/* Menu latéral compact : tout tient sur un écran d'ordinateur portable sans défiler. */
+@media(min-width:721px){
+aside{padding:14px 14px 10px}
+.brand img{margin-bottom:8px;width:150px}
+aside>.eyebrow{margin:0 6px 6px}
+.search-launch{margin-bottom:8px;padding-top:7px;padding-bottom:7px}
+nav .nav-top{padding:7px 12px;font-size:14.5px}
+nav .nav-label{margin:8px 10px 2px}
+nav{gap:5px}
+.nav-block button.nav-group{padding:8px 10px;font-size:15px}
+.nav-settings{padding-top:7px;padding-bottom:7px}
+.aside-bottom{margin-top:6px}
+}
