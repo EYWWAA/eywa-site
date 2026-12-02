@@ -516,18 +516,18 @@ body:not(.sidebar-hidden) .bb-bg{left:234px}
 @media(max-width:1100px){.bb-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.bb-stats{grid-template-columns:repeat(4,minmax(0,1fr))}.bb-cat{grid-template-columns:repeat(2,1fr)}}
 @media(max-width:720px){.bb-bg,body:not(.sidebar-hidden) .bb-bg{left:0}.bb-grid{grid-template-columns:1fr}.bb-card.w2,.bb-card.w4{grid-column:auto}.bb-card.tall{grid-row:auto}.bb-stats{grid-template-columns:repeat(2,minmax(0,1fr))}.bb-time{text-align:left}.bb-cat{grid-template-columns:1fr}}
 /* Bloc Calculateur de l'accueil */
-.bb-calc{display:grid;grid-template-columns:minmax(150px,1fr) 1.4fr;gap:16px;align-items:start}
-.bb-csteps{display:grid;gap:8px}
-.bb-cstep{display:flex;align-items:center;gap:8px;background:rgba(255,255,255,.55);border-radius:12px;padding:5px}
-.bb-cstep button{width:30px;height:30px;border-radius:50%;border:0;background:#243d32;color:#fff;font-size:17px;line-height:1;cursor:pointer;flex:none}
+.bb-calc{display:grid;grid-template-columns:1fr;gap:10px;align-items:start}
+.bb-csteps{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}
+.bb-cstep{display:flex;align-items:center;gap:4px;background:rgba(255,255,255,.55);border-radius:10px;padding:4px}
+.bb-cstep button{width:24px;height:24px;border-radius:50%;border:0;background:#243d32;color:#fff;font-size:17px;line-height:1;cursor:pointer;flex:none}
 .bb-cstep span{flex:1;text-align:center;line-height:1.1}
-.bb-cstep b{display:block;font-size:17px}
+.bb-cstep b{display:block;font-size:15px}
 .bb-cstep small{font-size:11px;opacity:.7}
-.bb-cbig{margin:0 0 8px;font-size:14px}
-.bb-cbig b{font-size:30px;margin-right:4px}
+.bb-cbig{margin:0 0 6px;font-size:13px}
+.bb-cbig b{font-size:22px;margin-right:4px}
 .bb-calert{margin:0 0 8px;padding:8px 10px;border-radius:10px;background:#fbe7e3;color:#8a2b1c;font-size:12px}
-.bb-clines div{display:flex;justify-content:space-between;gap:10px;padding:5px 0;border-bottom:1px solid rgba(0,0,0,.08);font-size:13px}
+.bb-clines div{display:flex;justify-content:space-between;gap:10px;padding:3px 0;border-bottom:1px solid rgba(0,0,0,.08);font-size:12px}
 .bb-clines div:last-child{border-bottom:0}
 .bb-dark .bb-cstep{background:rgba(255,255,255,.1)}
 .bb-dark .bb-clines div{border-color:rgba(255,255,255,.12)}
-@media (max-width:680px){.bb-calc{grid-template-columns:1fr}}
+@media (max-width:680px){.bb-csteps{grid-template-columns:1fr}}
