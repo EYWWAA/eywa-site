@@ -552,39 +552,5 @@ nav{gap:5px}
 .nt-open small{overflow:hidden;text-overflow:ellipsis;white-space:nowrap!important}
 .task-detail-actions{margin-top:18px;display:flex;gap:10px;flex-wrap:wrap}
 .rt a{color:var(--green);font-weight:600}
-/* Menu de gauche façon BoothBook : barre d'icônes, noms au survol (02/12/2026) */
-@media(min-width:721px){
-#app{grid-template-columns:60px 1fr}
-aside{padding:10px 0;width:60px;overflow:visible;align-items:center;border-right:1px solid var(--line);background:#fff;z-index:30}
-aside .sidebar-hide,aside .nav-toggle,aside>.eyebrow{display:none}
-.brand{display:block;margin:0 0 6px}.brand img{width:34px!important;height:34px;object-fit:cover;object-position:left center;margin:0!important;display:block}
-nav{align-items:center;gap:6px;width:100%;flex:1}
-nav .rail-spacer{flex:1}
-nav button.nav-top,nav .nav-block>button.nav-group{position:relative;display:flex;align-items:center;justify-content:center;width:44px;height:44px;padding:0;margin:0 auto;border-radius:12px;background:transparent;color:#4b4f57;border:0}
-nav button.nav-top span:not(.cnt),nav .nav-group span,nav .nav-group i{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
-nav button.nav-top .cnt{position:absolute;top:2px;right:2px;font-size:10px;padding:0 5px;background:#e5484d;color:#fff}
-nav button.nav-top:hover,nav .nav-block:hover>button.nav-group,nav .nav-block:focus-within>button.nav-group{background:#eef0fb;filter:none}
-nav button.nav-top.active,nav .nav-block:has(.fly button.active)>button.nav-group{background:#e4e8fb;color:#3d52d5}
-nav .rail-plus{background:#3d5bdc!important;color:#fff!important;width:48px!important;height:48px!important;border-radius:50%!important;margin-bottom:8px!important}
-nav .rail-plus:hover{filter:brightness(1.1)}
-.rail-avatar b{width:32px;height:32px;border-radius:50%;background:#c9ccd3;color:#fff;display:flex;align-items:center;justify-content:center;font-size:14px}
-.nav-block{position:static;background:none!important;padding:0;border-radius:0}
-nav .fly{display:none;position:absolute;left:58px;min-width:190px;background:#fff;border:1px solid var(--line);border-radius:12px;box-shadow:0 8px 28px rgba(0,0,0,.14);padding:6px;z-index:40;flex-direction:column;gap:2px}
-nav .nav-block{position:relative}
-nav .nav-block:hover>.fly,nav .nav-block:focus-within>.fly{display:flex}
-nav .nav-block.nb-me>.fly{bottom:0}
-nav .fly button{display:flex!important;width:100%;padding:9px 12px;border-radius:8px;color:#292c27;background:none;text-align:left;font-size:14px;align-items:center;justify-content:space-between;border:0}
-nav .fly button.folded{display:flex!important}
-nav .fly button:hover{background:#eef0fb}
-nav .fly button.active{background:#e4e8fb;color:#3d52d5}nav .fly button.active span{color:inherit}
-nav .fly .text-button{color:var(--muted);padding:9px 12px}
-[data-tip]:not(.fly *)::after{content:attr(data-tip);position:absolute;left:calc(100% + 10px);top:50%;transform:translateY(-50%);background:#2b2d33;color:#fff;font-size:13px;padding:5px 10px;border-radius:6px;white-space:nowrap;opacity:0;pointer-events:none;transition:opacity .12s;z-index:50}
-.brand[data-tip]{position:relative}
-nav .nav-block:hover>button.nav-group::after,nav .nav-block:focus-within>button.nav-group::after{opacity:0}
-[data-tip]:hover::after{opacity:1}
-body.is-home .bb-bg,body:not(.sidebar-hidden) .bb-bg{left:60px}
-body.is-home aside{margin:0;height:100svh;top:0;border-radius:0;border:0;border-right:1px solid var(--line);background:#fff;-webkit-backdrop-filter:none;backdrop-filter:none;box-shadow:none}
-body.is-home.bb-dark aside{background:#fff;border-color:var(--line)}
-}
-.qa-item{display:block;width:100%;text-align:left}
-@media(min-width:721px){nav .nav-block .fly button[data-group]{padding:9px 12px}nav .nav-block .fly button[data-group] span{position:static;width:auto;height:auto;clip:auto}}
+/* Menu « verre sur la photo » (accueil, ordinateur) */
+@media(min-width:721px){body.is-home .bb-bg{left:0}body.is-home aside{margin:14px 0 14px 14px;height:calc(100svh - 28px);top:14px;z-index:6;align-self:start;border-radius:22px;border:1px solid rgba(255,255,255,.5);background:rgba(255,255,255,.55);-webkit-backdrop-filter:blur(24px) saturate(1.2);backdrop-filter:blur(24px) saturate(1.2);box-shadow:0 10px 40px rgba(0,0,0,.12)}body.is-home .search-launch{background:rgba(255,255,255,.6)}body.is-home .nav-block{background:rgba(255,255,255,.45)}body.is-home nav .nav-top.active{background:rgba(36,61,50,.92)}body.is-home.bb-dark aside{background:rgba(30,32,30,.55);border-color:rgba(255,255,255,.15)}}
