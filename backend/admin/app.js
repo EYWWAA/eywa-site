@@ -65,11 +65,7 @@ async function rdvPrep(id){const p=await api('prospect?id='+encodeURIComponent(i
  showDialog('Trame du rendez-vous',h);}
 // Tableau de bord en blocs, sur le modèle de l'ancien CRM du Patron : fond photo ou couleur, cartes en verre, blocs à ajouter ou retirer.
 const bbWidgets={time:{name:'Heure',w:1},weather:{name:'Météo',w:2},stats:{name:'Statistiques',w:4},calc:{name:'Calculateur',w:2},next:{name:'Prochain événement',w:2},start:{name:'Pour commencer',w:1,tall:1},tasks:{name:'Tâches',w:1,tall:1},leads:{name:'Leads',w:1,tall:1},bookings:{name:'Réservations',w:1,tall:1}};
-<<<<<<< HEAD
 const bbDefault=['weather',null,'time','stats','start','tasks','leads','bookings','calc',null,null,null];
-=======
-const bbDefault=['calc',null,'time','stats','start','tasks','leads','bookings',null,null,null,null];
->>>>>>> origin/main
 const bbBgs=[['Le bar','https://eywacoffeecatering.com/assets/hero/coffee-bar-salon-sans-personne-20261010.png'],['Service','https://eywacoffeecatering.com/assets/photos-reelles/eywa-evenement-service-20261029.webp'],['Latte art','https://eywacoffeecatering.com/assets/photos-reelles/eywa-cafe-latte-art-20261019.webp'],['Matcha','https://eywacoffeecatering.com/assets/photos-reelles/eywa-matcha-latte-20261019.webp'],['Le moulin','https://eywacoffeecatering.com/assets/photos-20261020/moulin-cafe.webp']];
 const bbPeriods=[['today','Aujourd’hui'],['7d','7 derniers jours'],['4w','4 dernières semaines'],['3m','3 derniers mois'],['12m','12 derniers mois'],['mtd','Mois en cours'],['qtd','Trimestre en cours'],['ytd','Année en cours']];
 const bbStartSteps=[['brand','Définir votre image de marque','Enregistrez votre logo et vos réglages d’image de marque'],['prices','Vérifier vos tarifs','Mettez à jour vos formules et vos produits'],['pay','Préparer un moyen d’être payé','Connectez vos moyens de paiement'],['test','Faire une réservation test','Essayez de passer une réservation'],['call','Réserver votre appel de prise en main','Réservez un appel de formation au moment qui vous convient']];
