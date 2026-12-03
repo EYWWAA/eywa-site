@@ -120,7 +120,11 @@ function home(){setTimeout(bbPaint,0);if(!bbWeather){bbWeather={city:'Reims'};ap
   :'<label class="bb-field">Couleur <input type="color" value="'+esc(bbBg.color)+'" data-bb-color="color"></label><label class="bb-field"><input type="checkbox" data-bb-grad '+(bbBg.gradient?'checked':'')+'> Dégradé</label>'+(bbBg.gradient?'<label class="bb-field">2e couleur <input type="color" value="'+esc(bbBg.color2)+'" data-bb-color="color2"></label><label class="bb-field">Angle <input type="range" min="0" max="360" value="'+Number(bbBg.angle||135)+'" data-bb-angle> '+Number(bbBg.angle||135)+'°</label>':''))+'</div>':'';
  const cat=bbPick==='cat'?'<div class="bb-modal" role="dialog" aria-label="Widgets du tableau de bord"><div class="bb-modal-in"><div class="bb-mh"><h3>Widgets du tableau de bord</h3><button class="bb-ic" data-bb-close aria-label="Fermer">×</button></div><div class="bb-cat">'+Object.entries(bbWidgets).map(([k,W])=>'<div role="button" tabindex="0" class="bb-catitem'+(bbSlot?.pick===k?' on':'')+'" data-bb-choose="'+k+'"><span><b>'+W.name+'</b><small>'+W.w+' × '+(W.tall?2:1)+'</small></span><div class="bb-prev">'+bbWidget(k)+'</div></div>').join('')+'</div><div class="bb-mf"><button class="bb-btn" data-bb-ok '+(bbSlot?.pick?'':'disabled')+'>OK</button></div></div></div>':'';
  const hasW=bbLayout.some(k=>k&&bbWidgets[k]);
+<<<<<<< HEAD
+ return '<div class="bb plain dr"><div class="rc-head"><div><h1>Tableau de Bord</h1><p>Vos chiffres et vos blocs</p></div><div class="bb-top">'+(bbEdit?'<button class="bb-btn" data-bb-save>Enregistrer</button><button class="bb-btn ghost" data-bb-reset>Par défaut</button>':'<button class="bb-btn ghost" data-bb-edit>Modifier</button>')+'</div></div>'+bank+errs+reports(true)+dashRapports()+(hasW||bbEdit?'<div class="bb-grid'+(bbEdit?' editing':'')+'">'+slots+'</div>':'')+cat+'</div>';}
+=======
  return '<div class="bb plain dr"><div class="rc-head"><div><h1>Tableau de Bord</h1><p>Vos chiffres et vos blocs</p></div><div class="bb-top">'+(bbEdit?'<button class="bb-btn" data-bb-save>Enregistrer</button><button class="bb-btn ghost" data-bb-reset>Par défaut</button>':'<button class="bb-btn ghost" data-bb-edit>Modifier</button>')+'</div></div>'+bank+errs+dashRapports()+(hasW||bbEdit?'<div class="bb-grid'+(bbEdit?' editing':'')+'">'+slots+'</div>':'')+cat+'</div>';}
+>>>>>>> origin/main
 setInterval(()=>{if(view!=='home')return;document.querySelectorAll('.bb-clock').forEach(x=>{x.textContent=new Date().toLocaleTimeString('fr-FR',{hour:'2-digit',minute:'2-digit',timeZone:'Europe/Paris'});});},20000);
 document.addEventListener('click',ev=>{const b=ev.target.closest('[data-bb-edit],[data-bb-save],[data-bb-reset],[data-bb-bg],[data-bb-bg-mode],[data-bb-bg-kind],[data-bb-img],[data-bb-del],[data-bb-add],[data-bb-choose],[data-bb-ok],[data-bb-close],[data-bb-step],[data-bb-grad],[data-bb-calc]');if(!b)return;const d=b.dataset;
  if(d.bbCalc){const k=d.bbCalc,lim={guests:[10,3000],hours:[0.5,12],baristas:[1,8]}[k];bbCalc={...bbCalc,[k]:Math.min(lim[1],Math.max(lim[0],bbCalc[k]+Number(d.d)))};}
@@ -777,7 +781,7 @@ function flows(){const st=state.settings||{},open=quotes().filter(q=>q.state==='
   +'</div><p class="subtle">Ces scénarios tournent déjà tout seuls. Cette page les montre ; pour en changer un délai ou un texte, demandez à Jarvis.</p>';}
 
 /* Phase 8 : rapports, calculés sur les devis et événements réels (dossiers de test exclus). */
-function reports(){const all=quotes(),paid=all.filter(q=>q.state==='paid'),now=new Date(),day=86400000;
+function reports(noTop){const all=quotes(),paid=all.filter(q=>q.state==='paid'),now=new Date(),day=86400000;
  const rate=list=>list.length?Math.round(100*list.filter(q=>q.state==='paid').length/list.length):0,last90=all.filter(q=>q.createdAt>Date.now()-90*day);
  const months=[];for(let i=8;i>=-3;i--){const d=new Date(now.getFullYear(),now.getMonth()-i,1);months.push({key:d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0'),label:d.toLocaleDateString('fr-FR',{month:'short'}),future:i<0,asked:0,booked:0,ca:0,days:0});}
  const mk=ts=>{const d=new Date(ts);return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0');};
@@ -797,7 +801,11 @@ function reports(){const all=quotes(),paid=all.filter(q=>q.state==='paid'),now=n
   +'<section class="ev-card"><div class="ev-card-head"><h3>Demandes et réservations</h3></div>'+bars(m=>m.asked,maxAsk,m=>m.booked+'/'+m.asked,'ask')+'<p class="subtle">Réservées sur demandées, selon la date de la demande.</p></section>'
   +'<section class="ev-card"><div class="ev-card-head"><h3>Jours de bar utilisés</h3></div>'+bars(m=>m.days,maxDays,m=>m.days+' j','days')+'<p class="subtle">Objectif : 7 événements et 4 000 € de chiffre d’affaires par mois.</p></section>'
   +'<section class="ev-card"><div class="ev-card-head"><h3>Par type d’événement</h3></div>'+(types.length?'<table class="mini-table"><tbody>'+types.map(([k,v])=>'<tr><td>'+esc(k)+'</td><td>'+v.n+'</td><td>'+euro(v.ca)+'</td></tr>').join('')+'</tbody></table>':empty('Pas encore de réservation.'))+'</section>'
+<<<<<<< HEAD
+  +(noTop?'':'<section class="ev-card"><div class="ev-card-head"><h3>Meilleurs clients</h3></div>'+(top.length?'<table class="mini-table"><tbody>'+top.map(([k,v])=>'<tr><td>'+esc(k)+'</td><td>'+v.n+' résa</td><td>'+euro(v.ca)+'</td></tr>').join('')+'</tbody></table>':empty('Pas encore de réservation.'))+'</section>')+'</div>';}
+=======
   +'<section class="ev-card"><div class="ev-card-head"><h3>Meilleurs clients</h3></div>'+(top.length?'<table class="mini-table"><tbody>'+top.map(([k,v])=>'<tr><td>'+esc(k)+'</td><td>'+v.n+' résa</td><td>'+euro(v.ca)+'</td></tr>').join('')+'</tbody></table>':empty('Pas encore de réservation.'))+'</section></div>';}
+>>>>>>> origin/main
 function sizeBars(){document.querySelectorAll('.dr [style-h]').forEach(b=>{b.style.height=b.getAttribute('style-h')+'%';});document.querySelectorAll('.dr [style-w]').forEach(b=>{b.style.width=b.getAttribute('style-w')+'%';});document.querySelectorAll('.dr-donut').forEach(d=>{d.style.background='conic-gradient(#243d32 '+d.dataset.p*3.6+'deg,#e6e1d6 0)';});document.querySelectorAll('.goal-bar i[style-w]').forEach(b=>{b.style.width=b.getAttribute('style-w')+'%';});document.querySelectorAll('.bar[style-h]').forEach(b=>{b.style.height=Math.max(2,Number(b.getAttribute('style-h')))+'%';});}
 // Nouvelle version : si le code publié change, la page se recharge toute seule au retour sur l'onglet ou l'application.
 (()=>{let known=null;const sig=t=>t.length+':'+[...t].reduce((h,c,i)=>i%97?h:(h*31+c.charCodeAt(0))|0,7);

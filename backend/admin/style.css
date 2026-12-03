@@ -612,3 +612,4 @@ body.is-dash main>header{display:none}
 .dr-empty{padding:30px;text-align:center;color:var(--muted)}
 @media(max-width:900px){.dr-two{grid-template-columns:1fr}.dr-sts{flex-wrap:wrap}.dr-r{grid-template-columns:90px 1fr 70px}}
 .dr-q[style-h="0"],.dr-b[style-h="0"]{display:none}
+.bb.plain .report-grid{margin-bottom:18px}
