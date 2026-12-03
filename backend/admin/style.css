@@ -628,3 +628,5 @@ body.is-dash main>header{display:none}
 .trk-goal{position:absolute;left:0;right:0;border-top:2px dashed var(--green);opacity:.5;pointer-events:none}.trk-goal.k{border-color:#c9893f}
 .trk-leg{font-size:12px;color:#6c6a60}.trk-leg span{display:inline-block;width:10px;height:10px;border-radius:3px;background:var(--green);margin:0 4px 0 10px}.trk-leg span.k{background:#c9893f}.trk-leg span:first-child{margin-left:0}
 .trk-day h4{margin:14px 0 6px;font-size:13px;color:#6c6a60}.trk-who{display:flex;align-items:center;gap:6px;width:100%;text-align:left;background:#fff;border:1px solid var(--line);border-radius:10px;padding:8px 12px;margin:4px 0;color:inherit}.trk-who .badge{margin-left:auto}
+
+.trk-how{margin-top:12px;font-size:13px;color:#6c6a60}.trk-how summary{cursor:pointer;font-weight:600}
