@@ -585,3 +585,12 @@ body.is-receptions main{padding-top:30px}
 .rc-meta{margin-top:auto;display:flex;flex-direction:column;gap:3px}.rc-meta i{display:flex;align-items:center;gap:6px;font-style:normal;font-size:11px;font-weight:700;color:#2b2e35}.rc-meta i span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .rc-meta .m-d svg{color:#3b62c4}.rc-meta .m-c svg{color:#1f9d57}.rc-meta .m-l svg{color:#e0443e}.rc-meta svg{width:12px;height:12px;flex:none}
 .rc-top b{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+/* Tableau de Bord = page Rapports, même design que les autres pages */
+body.is-dash main>header{display:none}
+.bb.plain{min-height:0;padding:0;color:inherit}
+.bb.plain .bb-top{margin:0}
+.bb.plain .rc-head{margin-bottom:22px}
+.bb.plain .bb-btn{background:#111;color:#fff;border-radius:10px;padding:10px 16px}.bb.plain .bb-btn.ghost{background:#fff;color:#1d1f24;border:1px solid var(--line);backdrop-filter:none}
+.bb.plain .bb-grid{margin-top:22px;gap:16px}.bb.plain .bb-card{background:#fff;border:1px solid var(--line);backdrop-filter:none;-webkit-backdrop-filter:none;border-radius:14px}
+.bb.plain .bb-card.bb-w-stats,.bb.plain .bb-card.bb-w-time{background:none;border:0;padding:0}
+.bb.plain .ev-card-head h3{font:600 16px Arial,Helvetica,sans-serif}.bb.plain .kpi strong{font:700 28px Arial,Helvetica,sans-serif}
