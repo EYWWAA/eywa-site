@@ -128,7 +128,7 @@ export function createCRM(env){
    sql("SELECT i.quote_id,i.seq,i.token,i.created_at,json_extract(i.data_json,'$.totalCents') AS total_cents,json_extract(i.data_json,'$.date') AS event_date,json_extract(i.data_json,'$.company') AS company,json_extract(i.data_json,'$.name') AS name,json_extract(i.data_json,'$.email') AS email,json_extract(i.data_json,'$.balanceCents') AS balance_cents,json_extract(i.data_json,'$.paidCents') AS paid_cents,EXISTS(SELECT 1 FROM eywa_invoices s JOIN eywa_balance_payments p ON p.token=s.token WHERE s.session_id='balance:'||i.session_id) AS settled,(SELECT token FROM eywa_invoices s WHERE s.session_id='balance:'||i.session_id) AS balance_token FROM eywa_invoices i WHERE json_extract(i.data_json,'$.kind') IS NULL").all()
   ]);
   const events=eventRows.results.map(e=>({...e,data_json:undefined,data:parse(e.data_json)}));
-  const dossiers=quotes.results.map(r=>{const q=parse(r.data_json);return {id:r.id,createdAt:r.created_at,expiresAt:r.expires_at??null,state:r.state||'open',stage:r.stage||'new',nextActionDate:r.next_action_date,reference:q.reference,name:q.name,email:q.email,phone:q.phone,company:q.company,eventType:q.eventType,date:q.date,time:q.time,hours:q.hours,days:q.days,guests:q.guests,location:q.location,options:q.options,totalCents:q.totalCents,quoteUrl:q.quoteUrl};});
+  const dossiers=quotes.results.map(r=>{const q=parse(r.data_json);return {id:r.id,createdAt:r.created_at,expiresAt:r.expires_at??null,state:((r.state||'open')==='open'&&/^\d{4}-\d{2}-\d{2}$/.test(q.date||'')&&policy.addDays(q.date,Math.max(1,Number(q.days)||1)-1)<policy.today(new Date()))?'closed':(r.state||'open'),stage:r.stage||'new',nextActionDate:r.next_action_date,reference:q.reference,name:q.name,email:q.email,phone:q.phone,company:q.company,eventType:q.eventType,date:q.date,time:q.time,hours:q.hours,days:q.days,guests:q.guests,location:q.location,options:q.options,totalCents:q.totalCents,quoteUrl:q.quoteUrl};});
   return {calendar:await calendar.status(),externalEvents:await externalEvents(),meetings:await prospecting.meetings(),events,quotes:dossiers,tasks:taskRows.results,resources:resources.results,assignments:assignments.results,blocks:blocks.results,errors:errors.results,settings:config,finances:finances.results,suppliers:await procurement.suppliers(),prospects:await prospecting.list(),notes:await notebook.list(),contactNotes:await contactNotes.list(),checklists:await checklists.library(),stock:await stock.overview(),briefItems:(await sql('SELECT event_id,done FROM eywa_crm_brief_items').all()).results,now:Date.now(),limited:eventRows.results.length===1500||quotes.results.length===1500};
  }
  async function details(id){
@@ -153,6 +153,17 @@ export function createCRM(env){
   if(String(action).startsWith('prospect'))return prospecting.mutate(action,b,now);
   if(String(action).startsWith('note'))return notebook.mutate(action,b,now);
   if(String(action).startsWith('checklist')||['brief-item','event-checklist-replace','task-delete'].includes(action))return checklists.mutate(action,b,now);
+  if(action==='quote-delete'){
+   /* Suppression définitive d'un devis de test (demande du Patron, 03/12/2026). Refusée si le devis est réservé ou facturé. */
+   const id=String(b.quoteId||'');if(!/^[a-f0-9-]{36}$/.test(id))fail('Devis invalide.');
+   const st=await sql('SELECT status FROM eywa_quote_state WHERE quote_id=?',id).first();if(!st)fail('Devis introuvable.',404);
+   if(st.status==='paid'||await sql('SELECT 1 FROM eywa_invoices WHERE quote_id=? LIMIT 1',id).first())fail('Ce devis est réservé ou facturé : il ne peut pas être supprimé.');
+   const evs=(await sql("SELECT id FROM eywa_crm_events WHERE quote_id=? AND deleted_at IS NULL",id).all()).results;
+   const stm=[...evs.flatMap(e=>[sql("UPDATE eywa_crm_events SET deleted_at=?,status='cancelled',review_state='off' WHERE id=?",now,e.id),sql('DELETE FROM eywa_crm_blocks WHERE event_id=?',e.id),sql('DELETE FROM eywa_crm_assignments WHERE event_id=?',e.id),sql('DELETE FROM eywa_crm_tasks WHERE event_id=?',e.id)]),
+    sql('DELETE FROM eywa_reminders WHERE quote_id=?',id),sql('DELETE FROM eywa_email_outbox WHERE quote_id=?',id),sql('DELETE FROM eywa_crm_mail_drafts WHERE quote_id=?',id),sql('DELETE FROM eywa_crm_quote_tracking WHERE quote_id=?',id),sql('DELETE FROM eywa_notion_jobs WHERE quote_id=?',id),sql('DELETE FROM eywa_sync_events WHERE quote_id=?',id),sql('DELETE FROM eywa_quote_pdfs WHERE quote_id=?',id),sql('DELETE FROM eywa_quote_state WHERE quote_id=?',id),sql('DELETE FROM eywa_quotes WHERE id=?',id)];
+   try{await env.DB.batch(stm);}catch{fail('Suppression impossible : ce devis est encore lié à d’autres éléments.',409);}
+   await audit(action,id);return {ok:true};
+  }
   if(action==='quote-expiry'){
    const id=String(b.quoteId||'');if(!/^[a-f0-9-]{36}$/.test(id))fail('Devis invalide.');
    const st=await sql('SELECT status FROM eywa_quote_state WHERE quote_id=?',id).first();if(!st)fail('Devis introuvable.',404);if(st.status==='paid')fail('Ce devis est déjà réservé.');
