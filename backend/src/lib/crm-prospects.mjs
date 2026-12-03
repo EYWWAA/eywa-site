@@ -18,8 +18,8 @@ function linkedin(v){const s=text(v,500);if(!s)return '';let u;try{u=new URL(s);
 function phone(v){const s=text(v,40);if(s&&!/^[+\d][\d\s.()-]{5,}$/.test(s))fail('Numéro de téléphone invalide.');return s;}
 function day(v){const s=text(v,10);if(!s)return null;if(!policy.validDate(s))fail('Date invalide.');return s;}
 
-// Relance automatique deux semaines après le premier message ; elle s'annule dès que la personne n'est plus « Contacté ».
-const followUp=now=>policy.today(new Date(now+14*86400000));
+// Relance automatique dix jours après le premier message ; elle s'annule dès que la personne n'est plus « Contacté ».
+const followUp=now=>policy.today(new Date(now+10*86400000));
 const NOT_YET=['a-inviter','invitation','a-contacter'];
 export function createProspects(env,deps={}){
  const sql=(s,...v)=>env.DB.prepare(s).bind(...v);
