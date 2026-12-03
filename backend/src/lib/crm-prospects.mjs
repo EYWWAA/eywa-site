@@ -26,7 +26,9 @@ export function createProspects(env,deps={}){
  async function list(){
   return (await sql(`SELECT p.id,p.name,p.company,p.role,p.email,p.phone,p.linkedin_url,p.source,p.status,p.next_action_date,p.updated_at,p.created_at,p.first_name,p.last_name,p.address,p.photos_url,p.event_photos_url,p.event_name,p.event_date,p.event_guests,p.pitch,p.budget,p.sector,p.offer,
    (SELECT MAX(at) FROM eywa_crm_prospect_events e WHERE e.prospect_id=p.id AND e.kind<>'note') AS last_contact_at,
-   (SELECT COUNT(*) FROM eywa_crm_prospect_events e WHERE e.prospect_id=p.id AND e.kind<>'note') AS exchanges
+   (SELECT COUNT(*) FROM eywa_crm_prospect_events e WHERE e.prospect_id=p.id AND e.kind<>'note') AS exchanges,
+   (SELECT COUNT(*) FROM eywa_crm_prospect_events e WHERE e.prospect_id=p.id AND e.kind IN ('linkedin','mail_out','call')) AS outbound,
+   (SELECT e.kind FROM eywa_crm_prospect_events e WHERE e.prospect_id=p.id AND e.kind IN ('linkedin','mail_out','call') ORDER BY e.at ASC LIMIT 1) AS first_kind
    FROM eywa_crm_prospects p ORDER BY COALESCE(p.next_action_date,'9999-12-31'),p.updated_at DESC LIMIT 2000`).all()).results;
  }
  async function meetings(now=Date.now()){return (await sql("SELECT m.id,m.prospect_id,m.start_at,m.minutes,m.place,p.name,p.company,p.phone FROM eywa_crm_meetings m JOIN eywa_crm_prospects p ON p.id=m.prospect_id WHERE m.status='scheduled' AND m.start_at>? ORDER BY m.start_at LIMIT 50",now-86400000).all()).results;}
