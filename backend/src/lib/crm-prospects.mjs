@@ -30,6 +30,7 @@ export function createProspects(env,deps={}){
    FROM eywa_crm_prospects p ORDER BY COALESCE(p.next_action_date,'9999-12-31'),p.updated_at DESC LIMIT 2000`).all()).results;
  }
  async function meetings(now=Date.now()){return (await sql("SELECT m.id,m.prospect_id,m.start_at,m.minutes,m.place,p.name,p.company,p.phone FROM eywa_crm_meetings m JOIN eywa_crm_prospects p ON p.id=m.prospect_id WHERE m.status='scheduled' AND m.start_at>? ORDER BY m.start_at LIMIT 50",now-86400000).all()).results;}
+ async function activity(now=Date.now()){return (await sql("SELECT e.id,e.kind,e.at,e.prospect_id,p.name,p.company FROM eywa_crm_prospect_events e JOIN eywa_crm_prospects p ON p.id=e.prospect_id WHERE e.kind IN ('linkedin','mail_out','mail_in','call','meeting') AND e.at>=? ORDER BY e.at DESC LIMIT 4000",now-120*86400000).all()).results;}
  async function details(id){
   const p=await sql('SELECT * FROM eywa_crm_prospects WHERE id=?',text(id,100)).first();if(!p)fail('Prospect introuvable.',404);
   const events=(await sql('SELECT id,kind,at,summary,body FROM eywa_crm_prospect_events WHERE prospect_id=? ORDER BY at DESC LIMIT 300',p.id).all()).results;
@@ -128,5 +129,5 @@ export function createProspects(env,deps={}){
   }
   return added;
  }
- return {list,details,meetings,mutate,syncMail};
+ return {list,details,meetings,activity,mutate,syncMail};
 }
