@@ -574,3 +574,14 @@ body.is-receptions main{padding-top:30px}
 .rc-meta i{display:flex;align-items:center;gap:6px;font-weight:600}
 @media(min-width:721px){nav button.nav-top.active{background:#1f2430;color:#fff;box-shadow:0 3px 10px rgba(0,0,0,.18)}nav button.nav-top.active span{color:#fff}nav button.nav-top .cnt{background:#e5e7eb;color:#1f2430}nav button.nav-top.active .cnt{background:#e5e7eb;color:#1f2430}}
 .rc-grid{grid-template-columns:repeat(auto-fill,minmax(172px,1fr));gap:14px}.rc-card{min-height:172px;padding:13px 14px;background:#eef3fc;border-color:#dfe8f7}.rc-card.ok{background:#ecf8f0;border-color:#d9efe0}.rc-top b{font-size:14.5px;line-height:1.25}
+/* Cartes Réceptions : copie au détail de Fast Event */
+.rc-grid{grid-template-columns:repeat(auto-fill,minmax(168px,1fr));gap:12px}
+.rc-card{display:flex;flex-direction:column;gap:2px;min-height:168px;padding:12px 13px;border-radius:10px;background:#f0f5fd;border:1px solid #e1e9f6;color:#1d1f24}.rc-card.ok{background:#eefaf1;border-color:#dcf0e2}
+.rc-top{display:flex;justify-content:space-between;align-items:flex-start;gap:6px}.rc-top b{font-size:12.5px;font-weight:700;line-height:1.25;word-break:break-word}
+.rc-side{display:flex;flex-direction:column;align-items:flex-end;gap:5px;flex:none}
+.rc-pill{font-size:10px;font-weight:600;padding:1px 8px;border-radius:999px;background:#dbe6fb;color:#3b62c4}.rc-card.ok .rc-pill{background:#d6f0de;color:#1f8a4c}
+.rc-guests{font-size:11px;font-weight:600;color:#4b4f57;display:inline-flex;align-items:center;gap:3px}
+.rc-ref{font:700 10.5px ui-monospace,Menlo,monospace;color:#4b4f57;text-align:left;margin-top:-2px}
+.rc-meta{margin-top:auto;display:flex;flex-direction:column;gap:3px}.rc-meta i{display:flex;align-items:center;gap:6px;font-style:normal;font-size:11px;font-weight:700;color:#2b2e35}.rc-meta i span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.rc-meta .m-d svg{color:#3b62c4}.rc-meta .m-c svg{color:#1f9d57}.rc-meta .m-l svg{color:#e0443e}.rc-meta svg{width:12px;height:12px;flex:none}
+.rc-top b{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
